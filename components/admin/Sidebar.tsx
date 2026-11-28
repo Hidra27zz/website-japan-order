@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { HankoStamp } from '@/components/public/HankoStamp';
+import { adminSignOutAction } from '@/lib/actions/auth';
 
 const NAV_ITEMS = [
   { href: '/admin', label: 'Tổng quan' },
@@ -15,13 +16,12 @@ const NAV_ITEMS = [
   { href: '/admin/cai-dat', label: 'Cài đặt' },
 ];
 
-export function AdminSidebar() {
+export function AdminSidebar({ adminEmail }: { adminEmail?: string }) {
   const pathname = usePathname();
 
   return (
-    <aside className="w-64 bg-paper border-r border-stone-200 min-h-screen flex flex-col justify-between">
+    <aside className="w-64 bg-paper border-r border-stone-200 min-h-screen flex flex-col justify-between shrink-0">
       <div>
-        {/* Logo shop */}
         <div className="h-20 flex items-center px-6 border-b border-stone-200 gap-3">
           <HankoStamp text="管理" size="sm" />
           <div>
@@ -34,7 +34,6 @@ export function AdminSidebar() {
           </div>
         </div>
 
-        {/* Menu Items (Minimal text-only phong cách Nhật) */}
         <nav className="p-4 space-y-1">
           {NAV_ITEMS.map((item) => {
             const isActive =
@@ -64,8 +63,10 @@ export function AdminSidebar() {
         </nav>
       </div>
 
-      {/* Footer link to public */}
-      <div className="p-4 border-t border-stone-200 space-y-2">
+      <div className="p-4 border-t border-stone-200 space-y-3">
+        {adminEmail && (
+          <p className="px-4 text-[11px] text-ink-mute truncate">{adminEmail}</p>
+        )}
         <Link
           href="/"
           target="_blank"
@@ -73,6 +74,14 @@ export function AdminSidebar() {
         >
           ↗ Xem Web Khách Hàng
         </Link>
+        <form action={adminSignOutAction}>
+          <button
+            type="submit"
+            className="w-full text-left px-4 py-2 text-xs uppercase tracking-widest text-vermilion hover:bg-vermilion-bg transition-colors font-medium"
+          >
+            Đăng xuất tài khoản
+          </button>
+        </form>
       </div>
     </aside>
   );

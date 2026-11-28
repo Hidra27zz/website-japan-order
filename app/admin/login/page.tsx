@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { HankoStamp } from '@/components/public/HankoStamp';
-import { createClient } from '@/lib/supabase/client';
+import { adminSignInAction } from '@/lib/actions/auth';
 
 export default function AdminLoginPage() {
   const [email, setEmail] = useState('');
@@ -18,24 +18,14 @@ export default function AdminLoginPage() {
     setIsLoading(true);
     setErrorMsg('');
 
-    try {
-      const supabase = createClient();
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
+    const res = await adminSignInAction(email, password);
+    setIsLoading(false);
 
-      if (error) {
-        setErrorMsg('Thông tin đăng nhập không chính xác hoặc chưa được cấp quyền.');
-      } else {
-        router.push('/admin');
-        router.refresh();
-      }
-    } catch {
-      // Cho phép bypass khi đang ở môi trường dev chưa connect DB
+    if (res.ok) {
       router.push('/admin');
-    } finally {
-      setIsLoading(false);
+      router.refresh();
+    } else {
+      setErrorMsg(res.error || 'Đăng nhập quản trị thất bại.');
     }
   };
 
@@ -45,10 +35,10 @@ export default function AdminLoginPage() {
         <div className="text-center space-y-3">
           <HankoStamp text="管理" size="md" />
           <h1 className="font-serif-jp text-2xl font-medium text-ink">
-            Quản Trị Hệ Thống
+            Đăng Nhập Quản Trị Viên
           </h1>
           <p className="text-xs text-ink-mute tracking-wider uppercase">
-            みせ · Order Hàng Nhật Bản
+            Khu vực dành riêng cho Admin · みせ
           </p>
         </div>
 
@@ -68,7 +58,7 @@ export default function AdminLoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@example.com"
+              placeholder="admin@mise.jp"
               className="w-full bg-paper-warm border border-stone-300 px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:border-ink"
             />
           </div>
@@ -92,16 +82,21 @@ export default function AdminLoginPage() {
             disabled={isLoading}
             className="w-full py-3 bg-ink text-paper text-xs uppercase tracking-widest font-medium hover:bg-vermilion disabled:opacity-50 transition-colors"
           >
-            {isLoading ? 'Đang xác thực...' : 'Đăng nhập vào quản trị →'}
+            {isLoading ? 'Đang xác thực...' : 'Đăng nhập quản trị →'}
           </button>
         </form>
 
-        <div className="pt-4 border-t border-stone-200 text-center">
+        <div className="p-3 bg-paper-warm border border-stone-200 text-[11px] text-ink-mute text-center">
+          Tài khoản test local: <code className="text-ink font-semibold">admin@mise.jp</code> /{' '}
+          <code className="text-ink font-semibold">admin123</code>
+        </div>
+
+        <div className="pt-2 border-t border-stone-200 text-center">
           <Link
             href="/"
             className="text-xs text-ink-mute hover:text-ink tracking-wider uppercase"
           >
-            ← Quay về trang chủ
+            ← Quay về trang khách hàng
           </Link>
         </div>
       </div>

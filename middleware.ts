@@ -1,52 +1,76 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 
+const ADMIN_COOKIE_NAME = 'mise_admin_session';
+const CUSTOMER_COOKIE_NAME = 'mise_customer_session';
+
 export async function middleware(request: NextRequest) {
-  let response = NextResponse.next({ request });
+  const response = NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const isSupabaseConfigured = Boolean(url && key && !url.includes('placeholder'));
 
-  const isAdminRoute = request.nextUrl.pathname.startsWith('/admin');
-  const isLoginPage = request.nextUrl.pathname === '/admin/login';
+  const pathname = request.nextUrl.pathname;
+  const isAdminRoute = pathname.startsWith('/admin');
+  const isAdminLoginPage = pathname === '/admin/login';
+  const isOrderRoute = pathname.startsWith('/dat-hang');
 
-  if (!url || !key) {
+  if (isSupabaseConfigured && url && key) {
+    const supabase = createServerClient(url, key, {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
+          cookiesToSet.forEach(({ name, value, options }) => {
+            response.cookies.set(name, value, options);
+          });
+        },
+      },
+    });
+
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (isAdminRoute && !isAdminLoginPage) {
+      if (!user || user.app_metadata?.role !== 'admin') {
+        return NextResponse.redirect(new URL('/admin/login', request.url));
+      }
+    }
+
+    if (isAdminLoginPage && user?.app_metadata?.role === 'admin') {
+      return NextResponse.redirect(new URL('/admin', request.url));
+    }
+
+    if (isOrderRoute && !user) {
+      const target = encodeURIComponent(pathname + request.nextUrl.search);
+      return NextResponse.redirect(new URL(`/dang-nhap?redirect=${target}`, request.url));
+    }
+
     return response;
   }
 
-  const supabase = createServerClient(url, key, {
-    cookies: {
-      getAll() {
-        return request.cookies.getAll();
-      },
-      setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
-        cookiesToSet.forEach(({ name, value, options }) => {
-          response.cookies.set(name, value, options);
-        });
-      },
-    },
-  });
+  // Chế độ local/demo khi chưa cấu hình Supabase vẫn bắt buộc đăng nhập
+  const adminCookie = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
+  const customerCookie = request.cookies.get(CUSTOMER_COOKIE_NAME)?.value;
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (isAdminRoute && !isLoginPage) {
-    if (!user) {
-      return NextResponse.redirect(new URL('/admin/login', request.url));
-    }
-    const role = user.app_metadata?.role;
-    if (role !== 'admin') {
-      return NextResponse.redirect(new URL('/', request.url));
-    }
+  if (isAdminRoute && !isAdminLoginPage && !adminCookie) {
+    return NextResponse.redirect(new URL('/admin/login', request.url));
   }
 
-  if (isLoginPage && user?.app_metadata?.role === 'admin') {
+  if (isAdminLoginPage && adminCookie) {
     return NextResponse.redirect(new URL('/admin', request.url));
+  }
+
+  if (isOrderRoute && !customerCookie) {
+    const target = encodeURIComponent(pathname + request.nextUrl.search);
+    return NextResponse.redirect(new URL(`/dang-nhap?redirect=${target}`, request.url));
   }
 
   return response;
 }
 
 export const config = {
-  matcher: ['/admin/:path*'],
+  matcher: ['/admin/:path*', '/dat-hang/:path*'],
 };

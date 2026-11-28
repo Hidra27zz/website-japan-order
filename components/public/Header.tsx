@@ -1,8 +1,11 @@
 import React from 'react';
 import Link from 'next/link';
 import { HankoStamp } from './HankoStamp';
+import { getCustomerSession } from '@/lib/auth/session';
 
-export function Header() {
+export async function Header() {
+  const customer = await getCustomerSession();
+
   return (
     <header className="sticky top-0 z-40 bg-paper/95 backdrop-blur-md border-b border-stone-200">
       <div className="max-w-[1200px] mx-auto px-6 md:px-10 h-20 flex items-center justify-between">
@@ -47,19 +50,28 @@ export function Header() {
           </Link>
         </nav>
 
-        {/* CTA Button */}
+        {/* CTA & Customer Auth */}
         <div className="flex items-center gap-4">
+          {customer ? (
+            <Link
+              href="/tai-khoan"
+              className="hidden sm:inline-block text-xs uppercase tracking-widest text-ink hover:text-vermilion font-medium transition-colors"
+            >
+              {customer.name}
+            </Link>
+          ) : (
+            <Link
+              href="/dang-nhap"
+              className="hidden sm:inline-block text-xs uppercase tracking-widest text-ink-mute hover:text-ink transition-colors"
+            >
+              Đăng nhập
+            </Link>
+          )}
           <Link
             href="/dat-hang"
             className="px-5 py-2.5 bg-ink text-paper text-xs uppercase tracking-widest font-medium hover:bg-vermilion transition-colors duration-200"
           >
             Đặt hàng
-          </Link>
-          <Link
-            href="/admin"
-            className="hidden sm:inline-block text-xs uppercase tracking-widest text-ink-mute hover:text-ink transition-colors"
-          >
-            Admin
           </Link>
         </div>
       </div>

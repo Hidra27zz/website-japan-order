@@ -27,13 +27,13 @@
   --color-warning: #B8860B;
   --color-info: #4A6FA5;
 
-  /* Font Fallbacks phong cách Nhật Bản */
-  --font-serif: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", "MS PMincho", Georgia, serif;
-  --font-sans: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+  /* Font hỗ trợ đầy đủ Tiếng Việt + Ký tự Nhật */
+  --font-serif: "Noto Serif", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+  --font-sans: "Noto Sans", "Be Vietnam Pro", "Hiragino Kaku Gothic ProN", system-ui, sans-serif;
 }
 
 html {
-  font-feature-settings: 'palt' 1, 'kern' 1;
+  font-feature-settings: 'kern' 1;
   -webkit-font-smoothing: antialiased;
   background-color: var(--color-paper);
   color: var(--color-ink);

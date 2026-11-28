@@ -5,28 +5,30 @@ import { createPublicOrder } from '@/lib/actions/orders';
 import { formatVND } from '@/lib/utils';
 import { HankoStamp } from './HankoStamp';
 import type { Product, OrderBatch } from '@/types';
+import type { CustomerSession } from '@/lib/auth/session';
 
 interface OrderFormProps {
   products: Product[];
   batches: OrderBatch[];
   prefilledProduct?: Product | null;
+  customer?: CustomerSession | null;
 }
 
 export function OrderForm({
   products,
   batches,
   prefilledProduct,
+  customer,
 }: OrderFormProps) {
-  const [customerName, setCustomerName] = useState('');
-  const [customerPhone, setCustomerPhone] = useState('');
-  const [customerZalo, setCustomerZalo] = useState('');
-  const [address, setAddress] = useState('');
+  const [customerName, setCustomerName] = useState(customer?.name || '');
+  const [customerPhone, setCustomerPhone] = useState(customer?.phone || '');
+  const [customerZalo, setCustomerZalo] = useState(customer?.phone || '');
+  const [address, setAddress] = useState(customer?.address || '');
   const [adminNote, setAdminNote] = useState('');
   const [selectedBatchId, setSelectedBatchId] = useState<string>(
     batches[0]?.id || ''
   );
 
-  // Danh sách sản phẩm trong giỏ order
   const [items, setItems] = useState<
     { product_id: string; name: string; qty: number; price_vnd: number }[]
   >(
@@ -36,14 +38,14 @@ export function OrderForm({
             product_id: prefilledProduct.id,
             name: prefilledProduct.name,
             qty: 1,
-            price_vnd: 500000, // Giá ước tính
+            price_vnd: 500000,
           },
         ]
       : []
   );
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [successOrder, setSuccessOrder] = useState<any>(null);
+  const [successOrder, setSuccessOrder] = useState<{ code?: string } | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
 
   const shippingFee = 30000;
@@ -86,7 +88,7 @@ export function OrderForm({
           }
           return i;
         })
-        .filter(Boolean) as any
+        .filter((item): item is NonNullable<typeof item> => item !== null)
     );
   };
 
@@ -167,7 +169,6 @@ export function OrderForm({
 
   return (
     <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-      {/* Cột trái: Thông tin khách hàng */}
       <div className="lg:col-span-7 space-y-6">
         <h3 className="font-serif-jp text-2xl text-ink font-medium pb-3 border-b border-stone-200">
           Thông Tin Người Đặt
@@ -270,13 +271,11 @@ export function OrderForm({
         </div>
       </div>
 
-      {/* Cột phải: Danh sách món đồ & Tổng cộng */}
       <div className="lg:col-span-5 space-y-6">
         <h3 className="font-serif-jp text-2xl text-ink font-medium pb-3 border-b border-stone-200">
           Danh Sách Món Order
         </h3>
 
-        {/* Bộ chọn thêm sản phẩm nhanh */}
         <div className="space-y-2">
           <label className="label-caps text-ink-mute">Thêm sản phẩm khác vào đơn</label>
           <select
@@ -300,7 +299,6 @@ export function OrderForm({
           </select>
         </div>
 
-        {/* Danh sách các item trong đơn */}
         <div className="divide-y divide-stone-200 border border-stone-200 bg-paper-warm">
           {items.length === 0 ? (
             <div className="p-8 text-center text-xs text-ink-mute">
@@ -341,7 +339,6 @@ export function OrderForm({
           )}
         </div>
 
-        {/* Tính tiền */}
         <div className="bg-paper p-6 border border-stone-200 space-y-3">
           <div className="flex justify-between text-xs text-ink-soft">
             <span>Tạm tính hàng:</span>
