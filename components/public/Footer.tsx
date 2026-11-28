@@ -46,29 +46,39 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/tra-cuu-don" className="text-vermilion font-medium hover:underline">
+                <Link href="/tra-cuu" className="text-vermilion font-medium hover:underline">
                   Tra cứu tiến độ đơn hàng
+                </Link>
+              </li>
+              <li>
+                <Link href="/dat-hang" className="text-ink font-semibold hover:text-vermilion">
+                  + Gửi yêu cầu mua món ngoài
                 </Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <h4 className="label-caps text-ink mb-4">Tài khoản & Hỗ trợ</h4>
+            <h4 className="label-caps text-ink mb-4">Chính sách & Hỗ trợ</h4>
             <ul className="space-y-2.5 text-sm text-ink-soft">
               <li>
-                <Link href="/dang-nhap" className="hover:text-vermilion transition-colors">
-                  Đăng nhập tài khoản
+                <Link href="/chinh-sach/doi-tra" className="hover:text-vermilion transition-colors">
+                  Chính sách đổi trả & khiếu nại
                 </Link>
               </li>
               <li>
-                <Link href="/dang-nhap" className="hover:text-vermilion transition-colors">
-                  Tạo tài khoản thành viên mới
+                <Link href="/chinh-sach/van-chuyen" className="hover:text-vermilion transition-colors">
+                  Chính sách vận chuyển bay air
                 </Link>
               </li>
               <li>
-                <Link href="/tra-cuu-don" className="hover:text-vermilion transition-colors">
-                  Kiểm tra tiến độ đơn hàng
+                <Link href="/chinh-sach/thanh-toan" className="hover:text-vermilion transition-colors">
+                  Quy định đặt cọc & thanh toán
+                </Link>
+              </li>
+              <li>
+                <Link href="/faq" className="hover:text-vermilion transition-colors">
+                  Câu hỏi thường gặp (FAQ)
                 </Link>
               </li>
               <li className="pt-2 border-t border-stone-200/60">

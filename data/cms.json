@@ -1,0 +1,269 @@
+{
+  "sections": [
+    {
+      "id": "sec-announcement-1",
+      "page": "home",
+      "section_key": "announcement",
+      "title": "Thanh thông báo đầu trang",
+      "is_active": true,
+      "display_order": 1,
+      "content": {
+        "enabled": true,
+        "text": "Đang mở nhận đơn đợt mới — Chốt đơn ngày 15 hàng tháng, bay air về sau 5-7 ngày!",
+        "link_text": "Xem đợt order",
+        "link_url": "/dot-order"
+      },
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "sec-hero-1",
+      "page": "home",
+      "section_key": "hero",
+      "title": "Hero Banner",
+      "is_active": true,
+      "display_order": 2,
+      "content": {
+        "badge": "Dịch vụ Order Hàng Nhật Uy Tín",
+        "headline": "Hàng Nhật Nội Địa Tuyển Chọn",
+        "subheadline": "Order trực tiếp từ Tokyo, vận chuyển đường hàng không chỉ 5-7 ngày. Cam kết 100% chính hãng, đầy đủ hoá đơn mua hàng.",
+        "cta_primary_text": "Khám phá sản phẩm",
+        "cta_primary_link": "/san-pham",
+        "cta_secondary_text": "Yêu cầu món ngoài shop",
+        "cta_secondary_link": "/dat-hang",
+        "stats": [
+          { "label": "Khách hàng hài lòng", "value": "2,500+" },
+          { "label": "Thời gian vận chuyển", "value": "5-7 Ngày" },
+          { "label": "Chính hãng có bill", "value": "100%" }
+        ]
+      },
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "sec-commitments-1",
+      "page": "home",
+      "section_key": "commitments",
+      "title": "Cam kết từ MISE JAPAN",
+      "is_active": true,
+      "display_order": 3,
+      "content": {
+        "heading": "Vì sao chọn chúng tôi",
+        "description": "Tiêu chuẩn mua sắm minh bạch, chu đáo và an tâm tuyệt đối.",
+        "items": [
+          {
+            "title": "Chính Hãng 100%",
+            "description": "Mua trực tiếp tại các trung tâm thương mại và hiệu thuốc lớn tại Nhật Bản.",
+            "icon": "shield"
+          },
+          {
+            "title": "Bay Air Nhanh Chóng",
+            "description": "Hàng về đều đặn hàng tuần từ 5-7 ngày, bảo quản cẩn thận không lo móp méo.",
+            "icon": "plane"
+          },
+          {
+            "title": "Tỷ Giá Minh Bạch",
+            "description": "Báo giá trọn gói không phát sinh phụ phí ẩn, hoá đơn mua hàng rõ ràng.",
+            "icon": "tag"
+          },
+          {
+            "title": "Tư Vấn Tận Tâm 1:1",
+            "description": "Hỗ trợ tìm kiếm sản phẩm hiếm, săn sale deal hời và cập nhật liên tục.",
+            "icon": "heart"
+          }
+        ]
+      },
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "sec-about-1",
+      "page": "home",
+      "section_key": "about_block",
+      "title": "Khối giới thiệu ngắn",
+      "is_active": true,
+      "display_order": 4,
+      "content": {
+        "tagline": "Về MISE JAPAN",
+        "title": "Cầu nối mua sắm trực tiếp từ Nhật Bản về Việt Nam",
+        "paragraph1": "Chúng tôi sinh sống và làm việc trực tiếp tại Nhật Bản, chuyên săn lùng những sản phẩm nội địa chất lượng cao từ mỹ phẩm, thực phẩm chức năng đến đồ gia dụng hữu ích.",
+        "paragraph2": "Mỗi đơn hàng gửi gắm sự tỉ mỉ, đóng gói cẩn thận và kiểm tra kỹ lưỡng trước khi bay về tay bạn.",
+        "image_url": "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1000&q=80"
+      },
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "sec-cta-1",
+      "page": "home",
+      "section_key": "cta_final",
+      "title": "Kêu gọi hành động cuối trang",
+      "is_active": true,
+      "display_order": 5,
+      "content": {
+        "title": "Cần tìm sản phẩm bạn yêu thích?",
+        "description": "Gửi link hoặc hình ảnh sản phẩm từ Amazon JP, Rakuten, Yahoo Shopping để nhận báo giá nhanh trong 30 phút.",
+        "button_text": "Gửi yêu cầu order ngay",
+        "button_link": "/dat-hang"
+      },
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "policies": [
+    {
+      "id": "pol-doi-tra-1",
+      "slug": "doi-tra",
+      "title": "Chính Sách Đổi Trả & Khiếu Nại",
+      "content_markdown": "### 1. Điều kiện áp dụng đổi trả\n- Hàng hoá bị hư hỏng, móp vỡ nặng trong quá trình vận chuyển bay air.\n- Hàng giao sai mẫu mã, sai phân loại hoặc thiếu số lượng so với đơn đặt.\n- Thời gian tiếp nhận khiếu nại: Trong vòng **48 giờ** kể từ khi nhận kiện hàng (kèm video đồng kiểm mở hộp).\n\n### 2. Các trường hợp không hỗ trợ\n- Không có video đồng kiểm lúc nhận hàng.\n- Khách hàng thay đổi ý định sau khi đơn đã mua thành công tại Nhật.\n- Sản phẩm đã qua sử dụng hoặc bị bóc tem niêm phong của nhà sản xuất.\n\n### 3. Quy trình xử lý\nShop sẽ hoàn tiền 100% hoặc đổi sản phẩm mới miễn phí trong vòng 3-5 ngày làm việc nếu lỗi thuộc về phía shop hoặc vận chuyển.",
+      "is_active": true,
+      "display_order": 1,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "pol-van-chuyen-1",
+      "slug": "van-chuyen",
+      "title": "Chính Sách Vận Chuyển",
+      "content_markdown": "### 1. Thời gian vận chuyển\n- **Tuyến Nhật Bản về Việt Nam (Bay Air):** Từ **5 - 7 ngày** làm việc tính từ ngày chốt đợt order.\n- **Tuyến nội địa Việt Nam:** Giao hoả tốc nội thành HN/HCM trong ngày, các tỉnh thành khác 2 - 3 ngày qua Viettel Post / GHTK.\n\n### 2. Cước phí vận chuyển\n- Cước quốc tế tính theo trọng lượng thực tế khi cân tại kho (hoặc theo thỏa thuận trong báo giá).\n- Miễn phí vận chuyển nội địa cho đơn hàng thanh toán trước từ 2.000.000đ.",
+      "is_active": true,
+      "display_order": 2,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "pol-thanh-toan-1",
+      "slug": "thanh-toan",
+      "title": "Hướng Dẫn Thanh Toán & Đặt Cọc",
+      "content_markdown": "### 1. Quy định đặt cọc\n- Khách hàng thanh toán đặt cọc **tối thiểu 50%** hoặc **100%** giá trị đơn hàng để shop tiến hành mua hàng tại Nhật.\n- Với các sản phẩm săn sale giới hạn hoặc hàng đặt theo link riêng, khuyến khích cọc 100% để giữ giá tốt nhất.\n\n### 2. Phương thức chuyển khoản\n- Chuyển khoản ngân hàng qua mã QR VietQR tự động.\n- Nội dung chuyển khoản theo cú pháp: `[Mã đơn hàng] - [Số điện thoại]`.\n- Hệ thống tự động xác nhận sau khi nhận tiền cọc.",
+      "is_active": true,
+      "display_order": 3,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "faqs": [
+    {
+      "id": "faq-1",
+      "category": "chung",
+      "question": "Hàng hoá có đảm bảo chính hãng 100% không?",
+      "answer": "Chắc chắn 100%. Tất cả sản phẩm đều do người của shop trực tiếp mua tại cửa hàng chính hãng, siêu thị, hiệu thuốc uy tín hoặc website phân phối chính thức tại Nhật Bản (có đầy đủ bill mua hàng).",
+      "display_order": 1,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "faq-2",
+      "category": "dat-hang",
+      "question": "Tôi muốn mua một món ngoài danh mục thì làm thế nào?",
+      "answer": "Bạn chỉ cần vào mục 'Đặt Hàng', chọn thêm sản phẩm tự điền (điền tên món hàng, link tham khảo và ghi chú). Đội ngũ sẽ kiểm tra và báo giá cho bạn trong 30 phút.",
+      "display_order": 2,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "faq-3",
+      "category": "van-chuyen",
+      "question": "Bao lâu thì tôi nhận được hàng kể từ lúc đặt?",
+      "answer": "Sau khi chốt đợt order và mua hàng xong, kiện hàng sẽ được gửi bay air về Việt Nam trong 5-7 ngày. Sau khi về tới kho HN/HCM, shop sẽ gửi shipper giao tận tay bạn.",
+      "display_order": 3,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "faq-4",
+      "category": "thanh-toan",
+      "question": "Tôi cần đặt cọc trước bao nhiêu phần trăm?",
+      "answer": "Mức cọc tiêu chuẩn là 50% giá trị đơn hàng. Bạn có thể cọc 100% để được ưu tiên xử lý nhanh và hỗ trợ phí ship nội địa.",
+      "display_order": 4,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "menu_items": [
+    {
+      "id": "menu-1",
+      "location": "header",
+      "label": "Trang chủ",
+      "url": "/",
+      "target": "_self",
+      "display_order": 1,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "menu-2",
+      "location": "header",
+      "label": "Sản phẩm",
+      "url": "/san-pham",
+      "target": "_self",
+      "display_order": 2,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "menu-3",
+      "location": "header",
+      "label": "Đợt order",
+      "url": "/dot-order",
+      "target": "_self",
+      "display_order": 3,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "menu-4",
+      "location": "header",
+      "label": "Đặt hàng ngoài",
+      "url": "/dat-hang",
+      "target": "_self",
+      "display_order": 4,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "menu-5",
+      "location": "header",
+      "label": "Tra cứu",
+      "url": "/tra-cuu",
+      "target": "_self",
+      "display_order": 5,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "menu-6",
+      "location": "header",
+      "label": "Hỏi đáp",
+      "url": "/faq",
+      "target": "_self",
+      "display_order": 6,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "popups": [
+    {
+      "id": "pop-1",
+      "title": "Chào mừng bạn đến với MISE JAPAN",
+      "type": "modal",
+      "content": {
+        "message": "Nhận ngay voucher giảm giá phí ship cho đơn hàng đầu tiên! Chốt đợt order mới vào ngày 15 này.",
+        "image_url": "",
+        "button_text": "Xem sản phẩm nổi bật",
+        "button_url": "/san-pham",
+        "bg_color": "#ffffff"
+      },
+      "is_active": false,
+      "frequency": "once",
+      "start_date": null,
+      "end_date": null,
+      "created_at": "2026-01-01T00:00:00.000Z",
+      "updated_at": "2026-01-01T00:00:00.000Z"
+    }
+  ]
+}
