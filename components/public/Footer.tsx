@@ -1,0 +1,77 @@
+import React from 'react';
+import Link from 'next/link';
+import { HankoStamp } from './HankoStamp';
+
+export function Footer() {
+  return (
+    <footer className="bg-paper-warm border-t border-stone-200 pt-16 pb-12 mt-28">
+      <div className="max-w-[1200px] mx-auto px-6 md:px-10">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 pb-16 border-b border-stone-200">
+          {/* Brand info */}
+          <div className="md:col-span-2 space-y-4">
+            <div className="flex items-center gap-3">
+              <HankoStamp text="純粋" size="sm" />
+              <span className="font-serif-jp text-xl font-medium tracking-tight text-ink">
+                みせ · Hàng Nhật Nội Địa
+              </span>
+            </div>
+            <p className="text-ink-soft text-sm leading-relaxed max-w-md font-light">
+              Tuyển chọn các sản phẩm làm đẹp, đồ gia dụng và thực phẩm chất lượng cao trực tiếp từ các cửa hàng, hiệu thuốc và xưởng thủ công truyền thống tại Nhật Bản.
+            </p>
+            <p className="text-xs text-ink-mute tracking-wider uppercase pt-2">
+              Bay xách tay trực tiếp Tokyo & Kyoto — TP. Hồ Chí Minh
+            </p>
+          </div>
+
+          {/* Quick links */}
+          <div>
+            <h4 className="label-caps text-ink mb-4">Danh mục</h4>
+            <ul className="space-y-2.5 text-sm text-ink-soft">
+              <li>
+                <Link href="/san-pham?category=my-pham" className="hover:text-vermilion transition-colors">
+                  Mỹ phẩm & Chăm sóc da
+                </Link>
+              </li>
+              <li>
+                <Link href="/san-pham?category=gia-dung" className="hover:text-vermilion transition-colors">
+                  Gia dụng & Nhà bếp tối giản
+                </Link>
+              </li>
+              <li>
+                <Link href="/san-pham?category=thuc-pham" className="hover:text-vermilion transition-colors">
+                  Matcha & Thực phẩm Uji
+                </Link>
+              </li>
+              <li>
+                <Link href="/dot-order" className="hover:text-vermilion transition-colors">
+                  Lịch các đợt order
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Contact */}
+          <div>
+            <h4 className="label-caps text-ink mb-4">Kết nối</h4>
+            <ul className="space-y-2.5 text-sm text-ink-soft">
+              <li>Hotline / Zalo: 0901 234 567</li>
+              <li>Tư vấn 1:1 qua Chatbox</li>
+              <li>Thời gian chốt gom: Định kỳ 2 lần/tháng</li>
+              <li>
+                <Link href="/admin/login" className="text-xs text-ink-mute hover:underline">
+                  Quản trị viên đăng nhập
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        {/* Bottom copyright */}
+        <div className="pt-8 flex flex-col md:flex-row items-center justify-between text-xs text-ink-mute gap-4">
+          <p>© {new Date().getFullYear()} みせ Japan Goods. Giữ trọn sự tinh tế và chân thành.</p>
+          <p className="tracking-widest uppercase">Tokyo · Osaka · Kyoto · Saigon</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
