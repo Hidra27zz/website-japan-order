@@ -37,7 +37,7 @@ export default function AdminLoginPage() {
         </div>
 
         <div className="text-center space-y-3">
-          <HankoStamp text="管理" size="md" />
+          <HankoStamp text="ADMIN" size="md" />
           <h1 className="font-serif-jp text-2xl font-medium text-ink">
             Đăng Nhập Quản Trị Viên
           </h1>
@@ -95,24 +95,13 @@ export default function AdminLoginPage() {
           <code className="text-ink font-semibold">admin123</code>
         </div>
 
-        <div className="pt-3 border-t border-stone-200 space-y-2 text-center text-xs">
-          <div>
-            <span className="text-ink-mute">Bạn là khách mua hàng? </span>
-            <Link
-              href="/dang-nhap"
-              className="text-vermilion font-medium hover:underline inline-block ml-1"
-            >
-              Đăng nhập Khách hàng tại đây →
-            </Link>
-          </div>
-          <div>
-            <Link
-              href="/"
-              className="text-xs text-ink-mute hover:text-ink tracking-wider uppercase block pt-1"
-            >
-              ← Quay về trang chủ
-            </Link>
-          </div>
+        <div className="pt-3 border-t border-stone-200 text-center text-xs">
+          <Link
+            href="/"
+            className="text-xs text-ink-mute hover:text-ink tracking-wider uppercase block"
+          >
+            ← Quay về trang chủ
+          </Link>
         </div>
       </div>
     </div>

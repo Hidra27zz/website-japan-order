@@ -1,9 +1,9 @@
-export const CATEGORIES: { key: string; label: string; labelJp: string }[] = [
-  { key: 'all', label: 'Tất cả', labelJp: 'すべて' },
-  { key: 'my-pham', label: 'Mỹ phẩm', labelJp: '化粧品' },
-  { key: 'gia-dung', label: 'Gia dụng', labelJp: '生活用品' },
-  { key: 'thuc-pham', label: 'Thực phẩm & Trà', labelJp: '食品・お茶' },
-  { key: 'khac', label: 'Khác', labelJp: 'その他' },
+export const CATEGORIES: { key: string; label: string }[] = [
+  { key: 'all', label: 'Tất cả' },
+  { key: 'my-pham', label: 'Mỹ phẩm' },
+  { key: 'gia-dung', label: 'Gia dụng' },
+  { key: 'thuc-pham', label: 'Thực phẩm & Trà' },
+  { key: 'khac', label: 'Khác' },
 ];
 
 export const ORDER_STATUS_LABELS: Record<string, { label: string; color: string }> = {

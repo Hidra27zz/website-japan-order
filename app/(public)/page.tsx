@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { getProducts, getBatches } from '@/lib/queries';
+import { getSiteSettings } from '@/lib/settings';
 import { SectionHeading } from '@/components/public/SectionHeading';
 import { ProductCard } from '@/components/public/ProductCard';
 import { BatchCard } from '@/components/public/BatchCard';
@@ -10,9 +11,10 @@ import { HankoStamp } from '@/components/public/HankoStamp';
 export const revalidate = 60;
 
 export default async function HomePage() {
-  const [featuredProducts, openBatches] = await Promise.all([
+  const [featuredProducts, openBatches, settings] = await Promise.all([
     getProducts({ featured: true, limit: 6 }),
     getBatches('open'),
+    getSiteSettings(),
   ]);
 
   return (
@@ -24,21 +26,19 @@ export default async function HomePage() {
             {/* Left Content */}
             <div className="lg:col-span-7 space-y-6">
               <div className="flex items-center gap-4">
-                <span className="font-serif-jp text-lg text-vermilion">01</span>
+                <span className="text-lg text-vermilion font-semibold">01</span>
                 <div className="h-[1px] w-10 bg-stone-300" />
                 <span className="label-caps text-ink-mute">
-                  TOKYO · KYOTO · SAIGON
+                  {settings.heroBadge}
                 </span>
               </div>
 
-              <h1 className="font-serif-jp text-4xl sm:text-5xl md:text-6xl text-ink font-medium leading-[1.15] tracking-tight">
-                Hàng Nhật chọn lọc,
-                <br />
-                gửi trọn tâm tình.
+              <h1 className="text-4xl sm:text-5xl md:text-6xl text-ink font-semibold leading-[1.15] tracking-tight">
+                {settings.heroTitle}
               </h1>
 
               <p className="text-ink-soft text-base md:text-lg font-light leading-relaxed max-w-xl">
-                Không ồn ào thương mại. Chúng tôi chỉ gom mua những món đồ mỹ phẩm dưỡng da, trà vụ mới Uji và gia dụng thủ công được người Nhật tin dùng mỗi ngày.
+                {settings.heroDescription}
               </p>
 
               <div className="pt-4 flex flex-wrap items-center gap-4">
@@ -56,11 +56,11 @@ export default async function HomePage() {
                 </Link>
               </div>
 
-              {/* Japanese subtle proverb */}
+              {/* Cam kết uy tín */}
               <div className="pt-8 border-t border-stone-200/80 flex items-center gap-4">
-                <HankoStamp text="一期" size="sm" />
-                <p className="text-xs text-ink-mute font-serif-jp italic">
-                  「一期一会」— Nhất kỳ nhất hội: Mỗi chuyến bay, mỗi lần gom hàng đều là một cơ duyên trân quý.
+                <HankoStamp text="CHÍNH HÃNG" size="sm" />
+                <p className="text-xs text-ink-mute italic">
+                  {settings.announcementText}
                 </p>
               </div>
             </div>
@@ -149,32 +149,32 @@ export default async function HomePage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-4">
             <div className="p-8 border border-stone-200 bg-paper space-y-3">
-              <span className="font-serif-jp text-2xl text-vermilion">壱</span>
-              <h3 className="font-serif-jp text-lg text-ink font-medium">
-                100% Nội Địa Nhật Bản
+              <span className="text-2xl text-vermilion font-bold">01</span>
+              <h3 className="text-lg text-ink font-semibold">
+                {settings.commitment1Title}
               </h3>
               <p className="text-sm text-ink-soft leading-relaxed font-light">
-                Chỉ mua tại các chuỗi nhà thuốc Matsukiyo, Don Quijote, Takashimaya và trực tiếp xưởng trà Kyoto. Có hóa đơn rõ ràng.
+                {settings.commitment1Desc}
               </p>
             </div>
 
             <div className="p-8 border border-stone-200 bg-paper space-y-3">
-              <span className="font-serif-jp text-2xl text-vermilion">弐</span>
-              <h3 className="font-serif-jp text-lg text-ink font-medium">
-                Bay Thẳng Đường Hàng Không
+              <span className="text-2xl text-vermilion font-bold">02</span>
+              <h3 className="text-lg text-ink font-semibold">
+                {settings.commitment2Title}
               </h3>
               <p className="text-sm text-ink-soft leading-relaxed font-light">
-                Không gom container đi biển nhiều tháng gây ảnh hưởng chất lượng mỹ phẩm. Hàng bay thẳng về Việt Nam sau 5–7 ngày.
+                {settings.commitment2Desc}
               </p>
             </div>
 
             <div className="p-8 border border-stone-200 bg-paper space-y-3">
-              <span className="font-serif-jp text-2xl text-vermilion">参</span>
-              <h3 className="font-serif-jp text-lg text-ink font-medium">
-                Hỗ Trợ 1:1 Tận Tâm
+              <span className="text-2xl text-vermilion font-bold">03</span>
+              <h3 className="text-lg text-ink font-semibold">
+                {settings.commitment3Title}
               </h3>
               <p className="text-sm text-ink-soft leading-relaxed font-light">
-                Tư vấn chọn sản phẩm phù hợp loại da, nhận tìm hàng độc quyền theo hình ảnh và trả lời trực tiếp qua chatbox.
+                {settings.commitment3Desc}
               </p>
             </div>
           </div>

@@ -23,7 +23,7 @@ export function AdminSidebar({ adminEmail }: { adminEmail?: string }) {
     <aside className="w-64 bg-paper border-r border-stone-200 min-h-screen flex flex-col justify-between shrink-0">
       <div>
         <div className="h-20 flex items-center px-6 border-b border-stone-200 gap-3">
-          <HankoStamp text="管理" size="sm" />
+          <HankoStamp text="ADMIN" size="sm" />
           <div>
             <span className="font-serif-jp text-lg font-medium text-ink block leading-none">
               MISE ADMIN

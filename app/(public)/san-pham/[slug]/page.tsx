@@ -25,7 +25,7 @@ export async function generateMetadata({
     return { title: 'Không tìm thấy sản phẩm' };
   }
 
-  const title = `${product.name} | みせ Hàng Nhật`;
+  const title = `${product.name} | MISE JAPAN — Hàng Nhật Nội Địa`;
   const description =
     product.short_desc ||
     `Sản phẩm nội địa Nhật Bản ${product.name} chính hãng xách tay theo đợt.`;

@@ -112,13 +112,13 @@ export default function AdminNewProductPage() {
 
           <div>
             <label className="block text-xs uppercase tracking-widest text-ink mb-1.5 font-medium">
-              Tên tiếng Nhật (nếu có)
+              Tên gốc / Tên tiếng Nhật (nếu có)
             </label>
             <input
               type="text"
               value={nameJp}
               onChange={(e) => setNameJp(e.target.value)}
-              placeholder="SK-II フェイシャル..."
+              placeholder="SK-II Facial Treatment Essence..."
               className="w-full bg-paper-warm border border-stone-300 px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:border-ink"
             />
           </div>
@@ -134,10 +134,10 @@ export default function AdminNewProductPage() {
               onChange={(e) => setCategory(e.target.value as any)}
               className="w-full bg-paper-warm border border-stone-300 px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:border-ink"
             >
-              <option value="my-pham">Mỹ phẩm (化粧品)</option>
-              <option value="gia-dung">Gia dụng (生活用品)</option>
-              <option value="thuc-pham">Thực phẩm & Trà (食品)</option>
-              <option value="khac">Khác (その他)</option>
+              <option value="my-pham">Mỹ phẩm</option>
+              <option value="gia-dung">Gia dụng</option>
+              <option value="thuc-pham">Thực phẩm & Trà</option>
+              <option value="khac">Khác</option>
             </select>
           </div>
 

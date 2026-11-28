@@ -6,6 +6,7 @@ import { formatVND } from '@/lib/utils';
 import { HankoStamp } from './HankoStamp';
 import type { Product, OrderBatch } from '@/types';
 import type { CustomerSession } from '@/lib/auth/session';
+import type { SiteSettings } from '@/lib/settings';
 
 interface FormOrderItem {
   product_id: string;
@@ -22,6 +23,7 @@ interface OrderFormProps {
   batches: OrderBatch[];
   prefilledProduct?: Product | null;
   customer?: CustomerSession | null;
+  settings?: SiteSettings | null;
 }
 
 export function OrderForm({
@@ -29,6 +31,7 @@ export function OrderForm({
   batches,
   prefilledProduct,
   customer,
+  settings,
 }: OrderFormProps) {
   const [customerName, setCustomerName] = useState(customer?.name || '');
   const [customerPhone, setCustomerPhone] = useState(customer?.phone || '');
@@ -38,6 +41,9 @@ export function OrderForm({
   const [selectedBatchId, setSelectedBatchId] = useState<string>(
     batches[0]?.id || ''
   );
+
+  const shippingFee = settings?.shippingFee || 30000;
+  const depositPercent = settings?.depositPercent || 50;
 
   const [items, setItems] = useState<FormOrderItem[]>(
     prefilledProduct
@@ -65,7 +71,6 @@ export function OrderForm({
   const [successOrder, setSuccessOrder] = useState<{ code?: string } | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
 
-  const shippingFee = 30000;
   const subtotal = items.reduce(
     (sum, item) => sum + item.price_vnd * item.qty,
     0
@@ -172,10 +177,14 @@ export function OrderForm({
   };
 
   if (successOrder) {
+    const bankName = settings?.bankName || 'Vietcombank';
+    const bankAccount = settings?.bankAccount || '0123456789';
+    const bankOwner = settings?.bankOwner || 'NGUYEN THI MINH';
+
     return (
       <div className="bg-paper border border-stone-200 p-8 md:p-12 text-center max-w-2xl mx-auto space-y-6">
-        <HankoStamp text="受取" size="md" />
-        <h2 className="font-serif-jp text-3xl text-ink font-medium">
+        <HankoStamp text="ĐÃ NHẬN" size="md" />
+        <h2 className="text-2xl md:text-3xl text-ink font-semibold">
           Đã Nhận Yêu Cầu Order!
         </h2>
         <p className="text-ink-soft text-sm leading-relaxed">
@@ -187,7 +196,7 @@ export function OrderForm({
         </p>
 
         <div className="bg-paper-warm p-6 border border-stone-200 text-left text-xs space-y-3">
-          <p className="font-medium text-ink uppercase tracking-wider">
+          <p className="font-semibold text-ink uppercase tracking-wider">
             Bước tiếp theo để xác nhận cọc:
           </p>
           <p className="text-ink-soft">
@@ -195,9 +204,9 @@ export function OrderForm({
             <strong className="text-ink">{customerPhone}</strong> trong vòng 24 giờ.
           </p>
           <p className="text-ink-soft">
-            2. Thông tin số tài khoản cọc 50%:
+            2. Thông tin số tài khoản cọc {depositPercent}%:
             <br />
-            <strong>Vietcombank</strong> — <code>0123456789</code> — <strong>NGUYEN THI MINH</strong>
+            <strong>{bankName}</strong> — <code>{bankAccount}</code> — <strong>{bankOwner}</strong>
             <br />
             Nội dung CK: <code className="text-vermilion">{successOrder.code || 'DH2026'} {customerPhone}</code>
           </p>
@@ -586,7 +595,8 @@ export function OrderForm({
             </span>
           </div>
           <p className="text-[11px] text-ink-mute">
-            * Mức cọc yêu cầu tối thiểu 50%: <strong>{formatVND(Math.round(total * 0.5))}</strong>
+            * Mức cọc yêu cầu tối thiểu {depositPercent}%:{' '}
+            <strong>{formatVND(Math.round(total * (depositPercent / 100)))}</strong>
           </p>
 
           <button

@@ -85,7 +85,7 @@ export default function ContactPage() {
         <div className="lg:col-span-5 space-y-8">
           <div className="bg-paper-warm p-8 border border-stone-200 space-y-6">
             <div className="flex items-center gap-3">
-              <HankoStamp text="連絡" size="sm" />
+              <HankoStamp text="LIÊN HỆ" size="sm" />
               <h4 className="label-caps text-ink">KÊNH KẾT NỐI TRỰC TIẾP</h4>
             </div>
 
@@ -115,7 +115,7 @@ export default function ContactPage() {
                   Hỗ trợ nhanh tại website
                 </span>
                 <p className="text-ink">
-                  Bạn có thể bấm vào biểu tượng <strong>"話 / Chat"</strong> ở góc dưới bên phải màn hình để nhắn tin trực tiếp với shop.
+                  Bạn có thể bấm vào biểu tượng <strong>"Chat hỗ trợ"</strong> ở góc dưới bên phải màn hình để nhắn tin trực tiếp với shop.
                 </p>
               </div>
             </div>

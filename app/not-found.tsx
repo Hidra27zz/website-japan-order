@@ -5,7 +5,7 @@ export default function NotFound() {
   return (
     <div className="min-h-[70vh] flex items-center justify-center px-6 py-24 bg-paper text-ink">
       <div className="max-w-md w-full text-center space-y-6 border border-stone-200 p-10 bg-paper-warm/40">
-        <HankoStamp text="迷子" size="md" />
+        <HankoStamp text="404" size="md" />
         <div className="space-y-2">
           <p className="label-caps text-vermilion">404 — KHÔNG TÌM THẤY TRANG</p>
           <h1 className="font-serif-jp text-3xl font-medium text-ink">

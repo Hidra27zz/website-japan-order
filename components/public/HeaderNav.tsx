@@ -2,16 +2,14 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import type { CustomerSession, AdminSession } from '@/lib/auth/session';
+import type { CustomerSession } from '@/lib/auth/session';
 
 interface HeaderNavProps {
   customer: CustomerSession | null;
-  admin: AdminSession | null;
 }
 
-export function HeaderNav({ customer, admin }: HeaderNavProps) {
+export function HeaderNav({ customer }: HeaderNavProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [loginMenuOpen, setLoginMenuOpen] = useState(false);
 
   return (
     <>
@@ -45,19 +43,6 @@ export function HeaderNav({ customer, admin }: HeaderNavProps) {
 
       {/* Desktop Actions */}
       <div className="hidden sm:flex items-center gap-3">
-        {/* Admin Session Badge if logged in */}
-        {admin && (
-          <Link
-            href="/admin"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-paper-warm border border-vermilion/50 text-vermilion text-xs uppercase tracking-wider font-semibold hover:bg-vermilion hover:text-paper transition-all"
-            title="Đang đăng nhập quyền Quản trị viên"
-          >
-            <span className="w-2 h-2 rounded-full bg-vermilion animate-pulse" />
-            <span>Admin</span>
-          </Link>
-        )}
-
-        {/* Customer Session or Login Dropdown */}
         {customer ? (
           <Link
             href="/tai-khoan"
@@ -67,55 +52,14 @@ export function HeaderNav({ customer, admin }: HeaderNavProps) {
             <span className="max-w-[120px] truncate">{customer.name}</span>
           </Link>
         ) : (
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setLoginMenuOpen(!loginMenuOpen)}
-              className="inline-flex items-center gap-1 px-3 py-1.5 border border-stone-300 text-xs uppercase tracking-widest text-ink hover:border-ink transition-colors font-medium"
-            >
-              <span>Đăng nhập</span>
-              <span className="text-[10px] text-ink-mute">▼</span>
-            </button>
-
-            {loginMenuOpen && (
-              <>
-                <div
-                  className="fixed inset-0 z-40"
-                  onClick={() => setLoginMenuOpen(false)}
-                />
-                <div className="absolute right-0 mt-2 w-64 bg-paper border border-stone-300 shadow-lg py-2 z-50 text-xs">
-                  <div className="px-4 py-2 border-b border-stone-200">
-                    <p className="font-semibold text-ink uppercase tracking-wider text-[11px]">
-                      Chọn cổng đăng nhập
-                    </p>
-                  </div>
-                  <Link
-                    href="/dang-nhap"
-                    onClick={() => setLoginMenuOpen(false)}
-                    className="block px-4 py-2.5 text-ink hover:bg-paper-warm transition-colors"
-                  >
-                    <p className="font-medium text-vermilion">👤 Khách hàng / Thành viên</p>
-                    <p className="text-[11px] text-ink-mute mt-0.5">
-                      Dành cho người mua hàng đặt đơn & theo dõi
-                    </p>
-                  </Link>
-                  <Link
-                    href="/admin/login"
-                    onClick={() => setLoginMenuOpen(false)}
-                    className="block px-4 py-2.5 text-ink hover:bg-paper-warm transition-colors border-t border-stone-100"
-                  >
-                    <p className="font-medium text-ink">⚙️ Quản trị viên (Admin)</p>
-                    <p className="text-[11px] text-ink-mute mt-0.5">
-                      Dành cho chủ shop quản lý đơn & sản phẩm
-                    </p>
-                  </Link>
-                </div>
-              </>
-            )}
-          </div>
+          <Link
+            href="/dang-nhap"
+            className="px-3.5 py-1.5 border border-stone-300 text-xs uppercase tracking-widest text-ink hover:border-ink transition-colors font-medium"
+          >
+            Đăng nhập
+          </Link>
         )}
 
-        {/* CTA Button */}
         <Link
           href="/dat-hang"
           className="px-5 py-2.5 bg-ink text-paper text-xs uppercase tracking-widest font-medium hover:bg-vermilion transition-colors duration-200 shadow-xs"
@@ -178,10 +122,6 @@ export function HeaderNav({ customer, admin }: HeaderNavProps) {
           </nav>
 
           <div className="space-y-3">
-            <p className="text-[10px] uppercase tracking-widest text-ink-mute font-semibold">
-              Tài Khoản & Quản Trị
-            </p>
-
             {customer ? (
               <Link
                 href="/tai-khoan"
@@ -195,30 +135,10 @@ export function HeaderNav({ customer, admin }: HeaderNavProps) {
               <Link
                 href="/dang-nhap"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block p-3 bg-paper-warm border border-stone-200 text-xs hover:border-ink"
+                className="block p-3 bg-paper-warm border border-stone-200 text-xs hover:border-ink text-center"
               >
-                <p className="font-semibold text-vermilion">👤 Đăng nhập Khách hàng</p>
-                <p className="text-[11px] text-ink-mute mt-0.5">Đặt đơn và theo dõi trạng thái</p>
-              </Link>
-            )}
-
-            {admin ? (
-              <Link
-                href="/admin"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block p-3 bg-vermilion/10 border border-vermilion/40 text-xs"
-              >
-                <p className="font-semibold text-vermilion">⚙️ Bảng Quản trị Admin</p>
-                <p className="text-[11px] text-ink-mute mt-0.5">Quản lý đơn hàng & sản phẩm</p>
-              </Link>
-            ) : (
-              <Link
-                href="/admin/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block p-3 border border-stone-200 text-xs text-ink-mute hover:text-ink hover:border-ink"
-              >
-                <p className="font-medium text-ink">⚙️ Đăng nhập Quản trị (Admin)</p>
-                <p className="text-[11px] text-ink-mute mt-0.5">Dành cho chủ shop quản lý</p>
+                <p className="font-semibold text-ink">Đăng nhập tài khoản</p>
+                <p className="text-[11px] text-ink-mute mt-0.5">Đặt đơn và theo dõi trạng thái giao hàng</p>
               </Link>
             )}
           </div>

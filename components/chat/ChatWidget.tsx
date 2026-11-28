@@ -92,15 +92,15 @@ export function ChatWidget() {
 
   return (
     <>
-      {/* Nút mở Chatbox tối giản phong cách Nhật (Kanji "話" - Thoại) */}
+      {/* Nút mở Chatbox hỗ trợ */}
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-6 right-6 z-50 h-14 w-14 bg-ink text-paper flex flex-col items-center justify-center font-serif-jp shadow-lg hover:bg-vermilion transition-all duration-300"
+          className="fixed bottom-6 right-6 z-50 h-14 w-14 bg-ink text-paper flex flex-col items-center justify-center shadow-lg hover:bg-vermilion transition-all duration-300 rounded-full"
           title="Tư vấn đặt hàng trực tiếp"
         >
-          <span className="text-xl leading-none">話</span>
-          <span className="text-[9px] uppercase tracking-widest mt-1 font-sans">Chat</span>
+          <span className="text-lg leading-none">💬</span>
+          <span className="text-[9px] uppercase tracking-wider mt-1 font-bold">Chat</span>
         </button>
       )}
 
@@ -112,7 +112,7 @@ export function ChatWidget() {
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-success" />
               <div>
-                <p className="label-caps text-ink">TƯ VẤN HÀNG NHẬT</p>
+                <p className="label-caps text-ink">TƯ VẤN HÀNG NHẬT 1:1</p>
                 <p className="text-[11px] text-ink-mute font-light">Phản hồi nhanh trong 15-30 phút</p>
               </div>
             </div>
@@ -128,7 +128,7 @@ export function ChatWidget() {
           <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3 bg-paper">
             {messages.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center px-4">
-                <span className="font-serif-jp text-3xl text-stone-300 mb-2">一期一会</span>
+                <span className="text-3xl text-stone-400 mb-2 font-bold">MISE</span>
                 <p className="text-sm text-ink-soft">
                   Xin chào bạn! Bạn đang cần tìm sản phẩm nội địa Nhật nào hoặc có câu hỏi về đợt gom hàng sắp tới?
                 </p>

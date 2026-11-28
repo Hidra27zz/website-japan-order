@@ -9,9 +9,9 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-12 pb-16 border-b border-stone-200">
           <div className="md:col-span-2 space-y-4">
             <div className="flex items-center gap-3">
-              <HankoStamp text="純粋" size="sm" />
-              <span className="font-serif-jp text-xl font-medium tracking-tight text-ink">
-                みせ · Hàng Nhật Nội Địa
+              <HankoStamp text="CHÍNH HÃNG" size="sm" />
+              <span className="text-xl font-bold tracking-tight text-ink font-sans">
+                MISE JAPAN — Hàng Nhật Nội Địa
               </span>
             </div>
             <p className="text-ink-soft text-sm leading-relaxed max-w-md font-light">
@@ -54,31 +54,24 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="label-caps text-ink mb-4">Tài khoản & Quản trị</h4>
+            <h4 className="label-caps text-ink mb-4">Tài khoản & Hỗ trợ</h4>
             <ul className="space-y-2.5 text-sm text-ink-soft">
               <li>
-                <Link href="/dang-nhap" className="hover:text-vermilion transition-colors flex items-center gap-1.5 font-medium">
-                  <span>👤</span>
-                  <span>Đăng nhập Khách hàng</span>
+                <Link href="/dang-nhap" className="hover:text-vermilion transition-colors">
+                  Đăng nhập tài khoản
                 </Link>
               </li>
               <li>
-                <Link href="/dang-nhap" className="hover:text-vermilion transition-colors text-xs text-ink-mute pl-5">
-                  Tạo tài khoản mới
+                <Link href="/dang-nhap" className="hover:text-vermilion transition-colors">
+                  Tạo tài khoản thành viên mới
+                </Link>
+              </li>
+              <li>
+                <Link href="/tra-cuu-don" className="hover:text-vermilion transition-colors">
+                  Kiểm tra tiến độ đơn hàng
                 </Link>
               </li>
               <li className="pt-2 border-t border-stone-200/60">
-                <Link href="/admin/login" className="hover:text-vermilion transition-colors flex items-center gap-1.5 font-medium">
-                  <span>⚙️</span>
-                  <span>Đăng nhập Quản trị (Admin)</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/admin" className="hover:text-vermilion transition-colors text-xs text-ink-mute pl-5">
-                  Bảng điều khiển Admin
-                </Link>
-              </li>
-              <li className="pt-2">
                 <a
                   href="https://zalo.me/0901234567"
                   target="_blank"
@@ -88,12 +81,15 @@ export function Footer() {
                   Hotline/Zalo: 0901 234 567 ↗
                 </a>
               </li>
+              <li className="text-xs text-ink-mute">
+                Tư vấn trực tiếp 8:00 – 22:00 hàng ngày
+              </li>
             </ul>
           </div>
         </div>
 
         <div className="pt-8 flex flex-col md:flex-row items-center justify-between text-xs text-ink-mute gap-4">
-          <p>© {new Date().getFullYear()} みせ Japan Goods. Giữ trọn sự tinh tế và chân thành.</p>
+          <p>© {new Date().getFullYear()} MISE Japan Goods — Hàng xách tay chính hãng.</p>
           <p className="tracking-widest uppercase">Tokyo · Osaka · Kyoto · Saigon</p>
         </div>
       </div>

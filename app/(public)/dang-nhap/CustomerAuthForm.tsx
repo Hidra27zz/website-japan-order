@@ -40,33 +40,23 @@ export function CustomerAuthForm({ redirectTo }: { redirectTo: string }) {
 
   return (
     <div className="max-w-md w-full mx-auto bg-paper border border-stone-200 p-8 md:p-10 space-y-6">
-      {/* Huy hiệu Cổng Khách Hàng */}
-      <div className="bg-paper-warm border border-stone-200 p-3 text-center text-xs">
-        <p className="font-semibold text-ink uppercase tracking-wider">
-          Cổng Khách Hàng / Thành Viên
-        </p>
-        <p className="text-[11px] text-ink-mute mt-0.5">
-          Dành cho người mua hàng đặt order và tra cứu tiến độ vận chuyển
-        </p>
-      </div>
-
       {/* Thông báo nếu chuyển hướng từ trang đặt hàng */}
       {redirectTo.includes('/dat-hang') && (
         <div className="p-3.5 bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5">
           <span className="font-bold text-base leading-none">ℹ️</span>
           <div>
-            <p className="font-semibold">Yêu cầu đăng nhập để đặt hàng</p>
+            <p className="font-semibold">Vui lòng đăng nhập để gửi đơn hàng</p>
             <p className="text-[11px] mt-0.5 leading-relaxed">
-              Bạn có thể xem sản phẩm thoải mái. Để gửi đơn và nhận thông báo tiến độ, vui lòng đăng nhập hoặc tạo tài khoản nhanh bên dưới (chỉ mất 30 giây).
+              Bạn có thể xem sản phẩm thoải mái. Để gửi đơn và nhận thông báo tiến độ, vui lòng đăng nhập hoặc tạo tài khoản nhanh bên dưới.
             </p>
           </div>
         </div>
       )}
 
       <div className="text-center space-y-2">
-        <HankoStamp text="会員" size="md" />
+        <HankoStamp text="MEMBER" size="md" />
         <h1 className="font-serif-jp text-2xl font-medium text-ink">
-          {mode === 'login' ? 'Đăng Nhập Khách Hàng' : 'Tạo Tài Khoản Mới'}
+          {mode === 'login' ? 'Đăng Nhập Tài Khoản' : 'Tạo Tài Khoản Mới'}
         </h1>
         <p className="text-xs text-ink-soft font-light">
           Đăng nhập để đặt hàng theo đợt và theo dõi tiến độ đơn hàng của bạn.
@@ -195,25 +185,13 @@ export function CustomerAuthForm({ redirectTo }: { redirectTo: string }) {
         </button>
       </form>
 
-      <div className="pt-4 border-t border-stone-200 space-y-3 text-center text-xs">
-        <div className="p-2.5 bg-paper-warm border border-stone-200">
-          <span className="text-ink-mute">Bạn là chủ shop / Quản trị viên? </span>
-          <Link
-            href="/admin/login"
-            className="text-vermilion font-medium hover:underline inline-block ml-1"
-          >
-            Đăng nhập trang Admin tại đây →
-          </Link>
-        </div>
-
-        <div>
-          <Link
-            href="/san-pham"
-            className="text-xs text-ink-mute hover:text-ink uppercase tracking-wider"
-          >
-            ← Tiếp tục xem sản phẩm mà không cần đăng nhập
-          </Link>
-        </div>
+      <div className="pt-4 border-t border-stone-200 text-center">
+        <Link
+          href="/san-pham"
+          className="text-xs text-ink-mute hover:text-ink uppercase tracking-wider"
+        >
+          ← Tiếp tục xem sản phẩm
+        </Link>
       </div>
     </div>
   );

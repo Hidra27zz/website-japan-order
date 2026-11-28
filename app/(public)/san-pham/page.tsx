@@ -50,7 +50,6 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                 }`}
               >
                 <span>{cat.label}</span>
-                <span className="ml-1 text-[10px] opacity-70">({cat.labelJp})</span>
               </Link>
             );
           })}
