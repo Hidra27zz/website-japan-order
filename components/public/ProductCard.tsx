@@ -44,15 +44,9 @@ export function ProductCard({ product, priceVnd }: ProductCardProps) {
             <span>{product.origin || 'Nhật Bản'}</span>
           </div>
 
-          <h3 className="font-serif-jp text-lg text-ink font-medium leading-snug line-clamp-2 group-hover:text-vermilion transition-colors">
+          <h3 className="text-base text-ink font-semibold leading-snug line-clamp-2 group-hover:text-vermilion transition-colors">
             {product.name}
           </h3>
-
-          {product.name_jp && (
-            <p className="text-xs text-ink-mute mt-1 line-clamp-1 italic font-light">
-              {product.name_jp}
-            </p>
-          )}
         </div>
 
         <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between">

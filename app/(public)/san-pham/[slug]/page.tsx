@@ -135,14 +135,9 @@ export default async function ProductDetailPage({
               <span className="label-caps text-ink-mute">
                 {product.category} · {product.origin || 'Nhật Bản'}
               </span>
-              <h1 className="font-serif-jp text-3xl md:text-4xl text-ink font-medium leading-tight mt-2">
+              <h1 className="text-2xl md:text-3xl text-ink font-semibold leading-tight mt-2">
                 {product.name}
               </h1>
-              {product.name_jp && (
-                <p className="text-sm text-ink-mute italic font-light mt-1 font-serif-jp">
-                  {product.name_jp}
-                </p>
-              )}
             </div>
 
             {product.brand && (
