@@ -1,0 +1,71 @@
+ID,Category,Description,Steps,ExpectedResult,Type,Priority
+PUB-HOME-01,Public Home,Trang chủ load thành công,Truy cập /,Hiển thị đầy đủ 6 sections không lỗi console,Functional,P0
+PUB-HOME-02,Public Home,Section Đợt order đang mở hiển thị đúng,Có ít nhất 1 batch status=open,Hiển thị batch đó có countdown ảnh cover,Functional,P0
+PUB-HOME-03,Public Home,Không có đợt mở -> empty state,Xoá hết batch open,Hiển thị thông báo thân thiện thay vì trống,Functional,P1
+PUB-HOME-04,Public Home,Sản phẩm nổi bật hiển thị,Có >=1 SP is_featured=true,Hiển thị tối đa 6 SP dạng grid,Functional,P0
+PUB-HOME-06,Public Home,Header sticky khi scroll,Scroll xuống 500px,Header dính đầu trang có backdrop blur,UI,P1
+PUB-HOME-07,Public Home,Nav links hoạt động,Click từng nav item,Điều hướng đúng route không full reload,Functional,P0
+PUB-HOME-08,Public Home,Footer hiển thị đủ thông tin,Scroll xuống cuối,Hiển thị tên shop SĐT Zalo Facebook địa chỉ,Functional,P1
+PUB-HOME-11,Public Home,Font tiếng Việt load đúng,Inspect element,Be Vietnam Pro sắc nét chuẩn dấu tiếng Việt,UI,P0
+PUB-SP-01,Products,Danh sách sản phẩm load,Truy cập /san-pham,Hiển thị grid SP chỉ SP is_active=true,Functional,P0
+PUB-SP-02,Products,Filter theo category,Click Mỹ phẩm,Chỉ hiện SP category=my-pham,Functional,P0
+PUB-SP-04,Products,Search theo tên,Nhập từ khóa vào ô search,Hiển thị SP có tên khớp,Functional,P1
+PUB-SP-07,Products,Click card -> chi tiết,Click 1 SP,Chuyển tới /san-pham/[slug] đúng SP,Functional,P0
+PUB-SP-08,Products,Chi tiết SP hiển thị đầy đủ,Truy cập 1 SP,Hiển thị ảnh gallery tên brand mô tả specs,Functional,P0
+PUB-SP-10,Products,SP đang trong đợt mở có nút đặt,Truy cập SP thuộc batch open,Hiển thị giá + nút Đặt hàng,Functional,P0
+PUB-SP-12,Products,Slug không tồn tại -> 404,Truy cập /san-pham/abc-xyz,Hiển thị trang 404 có link về trang chủ,Edge,P1
+PUB-SP-13,Products,SP bị ẩn không truy cập được,Đặt is_active=false truy cập slug,Trả về 404,Security,P0
+PUB-BATCH-01,Batches,Danh sách đợt order,Truy cập /dot-order,Chia section Đang mở / Sắp mở / Đã kết thúc,Functional,P0
+PUB-BATCH-02,Batches,Chỉ batch public hiển thị,Có batch status=draft,Batch draft không hiện ra ngoài,Security,P0
+PUB-BATCH-05,Batches,Chi tiết batch open,Truy cập batch open,Hiện countdown danh sách SP có giá nút Đặt,Functional,P0
+PUB-BATCH-06,Batches,Chi tiết batch closed,Truy cập batch closed,Ẩn nút Đặt hiện Đợt đã đóng,Functional,P0
+PUB-BATCH-07,Batches,Countdown chạy đúng,Mở batch open,Đếm ngược tới close_at format ngày/giờ/phút,Functional,P1
+PUB-ORDER-01,Order Form,Form load thành công,Truy cập /dat-hang,Hiển thị form Họ tên SĐT Món đồ Ghi chú,Functional,P0
+PUB-ORDER-02,Order Form,Prefill khi có ?product=slug,Truy cập /dat-hang?product=kem-x,Sản phẩm kem-x được chọn sẵn,Functional,P1
+PUB-ORDER-03,Order Form,Submit thành công,Điền đủ field bắt buộc submit,Hiện success screen có mã đơn + STK cọc,Functional,P0
+PUB-ORDER-04,Order Form,Kiểm tra dữ liệu lưu DB,Sau submit query orders,Record mới có trong bảng status=new,Functional,P0
+PUB-ORDER-05,Order Form,Bỏ trống họ tên hoặc SĐT,Submit không nhập tên hoặc SĐT,Báo lỗi validation,Functional,P0
+PUB-ORDER-10,Order Form,Tự điền sản phẩm order riêng,Chọn tab tự điền nhập tên link giá 0đ,Thêm thành công gắn nhãn Order riêng báo giá sau,Functional,P0
+PUB-ORDER-11,Order Form,Rate limit chống spam bot,Submit nhiều đơn liên tục,Bị chặn sau 5 đơn/5 phút,Security,P1
+PUB-ORDER-12,Order Form,SĐT trùng khách cũ,Submit với SĐT đã có,Không tạo duplicate khách link vào khách cũ,Functional,P1
+PUB-TRACK-01,Order Tracking,Trang tra cứu load,Truy cập /tra-cuu-don,Hiển thị form Mã đơn + SĐT,Functional,P0
+PUB-TRACK-02,Order Tracking,Tra cứu đúng,Nhập code + SĐT đúng,Hiển thị trạng thái đơn + timeline + món đặt,Functional,P0
+PUB-TRACK-04,Order Tracking,SĐT không khớp mã đơn,Code đúng nhưng SĐT sai,Báo Không tìm thấy đơn không lộ đơn tồn tại,Security,P0
+PUB-CONTACT-01,Contact,Load trang liên hệ,Truy cập /lien-he,Hiển thị form liên hệ + thông tin shop,Functional,P1
+PUB-CONTACT-02,Contact,Submit liên hệ thành công,Điền đủ submit,Lưu contact_messages hiện thông báo thành công,Functional,P1
+CHAT-G-01,Chat Guest,Widget chat hiển thị,Load bất kỳ trang public,Widget nổi góc phải dưới,Functional,P0
+CHAT-G-02,Chat Guest,Mở chat lần đầu,Click widget,Tạo room mới lưu guest_token,Functional,P0
+CHAT-G-03,Chat Guest,Gửi tin nhắn,Nhập tin nhắn Enter,Tin gửi lưu DB hiển thị bên phải,Functional,P0
+CHAT-G-04,Chat Guest,Admin nhận realtime,Admin online khách gửi,Admin nhận tin nhắn <2s,Functional,P0
+CHAT-G-11,Chat Guest,XSS trong chat,Gửi thẻ script hoặc img onerror,Hiển thị dạng text không thực thi script,Security,P0
+CHAT-A-01,Chat Admin,Inbox admin load,Truy cập /admin/chat,Hiển thị danh sách room sort theo thời gian,Functional,P0
+CHAT-A-04,Chat Admin,Reply khách hàng,Nhập tin Enter,Lưu DB khách nhận tin nhắn realtime,Functional,P0
+AUTH-01,Admin Auth,Chặn truy cập /admin khi chưa login,Truy cập /admin,Redirect về /admin/login,Security,P0
+AUTH-02,Admin Auth,Login admin thành công,Nhập admin@mise.jp / admin123,Vào Dashboard session cookie lưu,Functional,P0
+AUTH-03,Admin Auth,Login sai mật khẩu,Nhập sai mật khẩu,Báo lỗi từ chối đăng nhập,Security,P0
+AUTH-06,Admin Auth,Ẩn hoàn toàn khỏi Public UI,Kiểm tra Header Footer Mobile,Không có bất kỳ nút hoặc link Admin nào,Security,P0
+DASH-01,Admin Dashboard,Stats hiển thị đúng,Có batch open đơn new,Thẻ thống kê hiển thị số liệu chính xác,Functional,P1
+ADM-SP-01,Admin Products,Danh sách sản phẩm,Truy cập /admin/san-pham,Hiển thị bảng sản phẩm có lọc danh mục,Functional,P0
+ADM-SP-02,Admin Products,Tạo sản phẩm mới,Điền form lưu,Sản phẩm tạo thành công có trong DB,Functional,P0
+ADM-SP-04,Admin Products,Sửa sản phẩm,Sửa tên giá specs lưu,Cập nhật ngay vào DB,Functional,P0
+ADM-BATCH-01,Admin Batches,Danh sách đợt gom,Truy cập /admin/dot-order,Hiển thị bảng đợt gom theo trạng thái,Functional,P0
+ADM-BATCH-02,Admin Batches,Tạo đợt gom mới,Điền thông tin lưu,Tạo thành công đợt gom,Functional,P0
+ADM-BATCH-04,Admin Batches,Gán SP vào đợt gom,Vào /admin/dot-order/[id]/san-pham,Gán SP và đặt giá riêng cho đợt,Functional,P0
+ADM-ORD-01,Admin Orders,Danh sách đơn hàng,Truy cập /admin/don-hang,Hiển thị tabs lọc theo trạng thái đơn,Functional,P0
+ADM-ORD-03,Admin Orders,Xem chi tiết đơn hàng,Click xem đơn,Xem đủ thông tin khách món đặt cả món order riêng,Functional,P0
+ADM-ORD-04,Admin Orders,Đổi trạng thái đơn,Chọn trạng thái mới lưu,Cập nhật trạng thái ghi log audit,Functional,P0
+ADM-ORD-05,Admin Orders,Cập nhật tiền cọc,Nhập số tiền cọc đã nhận,Số dư còn lại tự động tính toán,Functional,P0
+ADM-SET-01,Admin Settings,Tùy chỉnh thông tin shop,Truy cập /admin/cai-dat,Cập nhật tên shop hotline STK ngân hàng,Functional,P1
+ADM-SET-02,Admin Settings,Tùy chỉnh nội dung trang chủ,Sửa Hero Title và cam kết lưu,Trang chủ cập nhật ngay lập tức,Functional,P1
+RLS-01,Security RLS,Anon không đọc SP inactive,Query products với anon key is_active=false,Trả về 0 dòng,Security,P0
+RLS-02,Security RLS,Anon không đọc batch draft,Query order_batches với anon status=draft,Trả về 0 dòng,Security,P0
+RLS-03,Security RLS,Anon không đọc customers,Query customers với anon key,Bị từ chối truy cập Permission denied,Security,P0
+RLS-04,Security RLS,Anon không đọc orders,Query orders với anon key,Bị từ chối truy cập Permission denied,Security,P0
+RLS-05,Security RLS,Anon không được update delete,Thử UPDATE/DELETE với anon key,Bị từ chối truy cập Permission denied,Security,P0
+SMOKE-01,Smoke Test,Trang chủ load nhanh,Truy cập /,Load <3s không lỗi console,Smoke,P0
+SMOKE-02,Smoke Test,Đặt đơn hàng kèm món riêng,Submit đơn trên /dat-hang,Tạo đơn thành công có mã đơn,Smoke,P0
+SMOKE-03,Smoke Test,Cổng Admin bí mật,Truy cập /admin/login đăng nhập,Vào Dashboard thành công,Smoke,P0
+SMOKE-04,Smoke Test,Public UI không lộ Admin,Kiểm tra Header Footer Mobile Menu,Không có bất kỳ nút hoặc link Admin nào,Smoke,P0
+SMOKE-05,Smoke Test,Tùy chỉnh nội dung,Sửa thông tin trên /admin/cai-dat,Nội dung public đổi tức thì,Smoke,P0
+SMOKE-06,Smoke Test,Tra cứu đơn hàng,Nhập mã đơn + SĐT,Hiển thị đúng lộ trình đơn hàng,Smoke,P0
+SMOKE-07,Smoke Test,Font chữ tiếng Việt,Kiểm tra font Be Vietnam Pro,100% chuẩn dấu không lỗi font,Smoke,P0
