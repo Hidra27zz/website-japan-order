@@ -7,6 +7,16 @@ import { HankoStamp } from './HankoStamp';
 import type { Product, OrderBatch } from '@/types';
 import type { CustomerSession } from '@/lib/auth/session';
 
+interface FormOrderItem {
+  product_id: string;
+  name: string;
+  qty: number;
+  price_vnd: number;
+  is_custom?: boolean;
+  link?: string;
+  note?: string;
+}
+
 interface OrderFormProps {
   products: Product[];
   batches: OrderBatch[];
@@ -29,9 +39,7 @@ export function OrderForm({
     batches[0]?.id || ''
   );
 
-  const [items, setItems] = useState<
-    { product_id: string; name: string; qty: number; price_vnd: number }[]
-  >(
+  const [items, setItems] = useState<FormOrderItem[]>(
     prefilledProduct
       ? [
           {
@@ -44,6 +52,15 @@ export function OrderForm({
       : []
   );
 
+  // Chế độ thêm món: catalog (từ danh mục) hoặc custom (tự điền sản phẩm khác)
+  const [addMode, setAddMode] = useState<'catalog' | 'custom'>('catalog');
+  const [customName, setCustomName] = useState('');
+  const [customLink, setCustomLink] = useState('');
+  const [customPrice, setCustomPrice] = useState('');
+  const [customQty, setCustomQty] = useState(1);
+  const [customNote, setCustomNote] = useState('');
+  const [customError, setCustomError] = useState('');
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successOrder, setSuccessOrder] = useState<{ code?: string } | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
@@ -54,6 +71,7 @@ export function OrderForm({
     0
   );
   const total = subtotal + (items.length > 0 ? shippingFee : 0);
+  const hasZeroPriceItems = items.some((i) => i.price_vnd === 0);
 
   const handleAddItem = (productId: string) => {
     const prod = products.find((p) => p.id === productId);
@@ -76,6 +94,37 @@ export function OrderForm({
         },
       ];
     });
+  };
+
+  const handleAddCustomItem = () => {
+    if (!customName.trim()) {
+      setCustomError('Vui lòng nhập tên sản phẩm bạn muốn nhờ order.');
+      return;
+    }
+    setCustomError('');
+    const rawPrice = parseInt(customPrice.replace(/\D/g, ''), 10);
+    const price = isNaN(rawPrice) ? 0 : rawPrice;
+
+    const newItem: FormOrderItem = {
+      product_id: `custom_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+      name: customName.trim(),
+      qty: Math.max(1, customQty),
+      price_vnd: price,
+      is_custom: true,
+      link: customLink.trim() || undefined,
+      note: customNote.trim() || undefined,
+    };
+
+    setItems((prev) => [...prev, newItem]);
+    setCustomName('');
+    setCustomLink('');
+    setCustomPrice('');
+    setCustomQty(1);
+    setCustomNote('');
+  };
+
+  const handleRemoveItem = (productId: string) => {
+    setItems((prev) => prev.filter((i) => i.product_id !== productId));
   };
 
   const handleUpdateQty = (productId: string, delta: number) => {
@@ -276,62 +325,230 @@ export function OrderForm({
           Danh Sách Món Order
         </h3>
 
-        <div className="space-y-2">
-          <label className="label-caps text-ink-mute">Thêm sản phẩm khác vào đơn</label>
-          <select
-            onChange={(e) => {
-              if (e.target.value) {
-                handleAddItem(e.target.value);
-                e.target.value = '';
-              }
-            }}
-            defaultValue=""
-            className="w-full bg-paper border border-stone-300 px-3 py-2 text-xs text-ink focus:outline-none focus:border-ink"
-          >
-            <option value="" disabled>
-              + Chọn món từ danh mục có sẵn...
-            </option>
-            {products.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
+        {/* Chuyển đổi giữa Chọn từ danh mục và Tự điền sản phẩm order riêng */}
+        <div className="space-y-3">
+          <div className="flex border-b border-stone-200">
+            <button
+              type="button"
+              onClick={() => setAddMode('catalog')}
+              className={`pb-2.5 px-3 text-xs uppercase tracking-wider font-semibold border-b-2 transition-colors ${
+                addMode === 'catalog'
+                  ? 'border-ink text-ink'
+                  : 'border-transparent text-ink-mute hover:text-ink'
+              }`}
+            >
+              Chọn từ danh mục
+            </button>
+            <button
+              type="button"
+              onClick={() => setAddMode('custom')}
+              className={`pb-2.5 px-3 text-xs uppercase tracking-wider font-semibold border-b-2 transition-colors flex items-center gap-1.5 ${
+                addMode === 'custom'
+                  ? 'border-vermilion text-vermilion'
+                  : 'border-transparent text-ink-mute hover:text-ink'
+              }`}
+            >
+              <span>+ Tự điền món order riêng</span>
+              <span className="bg-vermilion text-paper text-[9px] px-1.5 py-0.2 rounded-full font-bold">
+                MỚI
+              </span>
+            </button>
+          </div>
+
+          {addMode === 'catalog' ? (
+            <div className="space-y-1.5">
+              <label className="text-xs text-ink-mute">
+                Chọn món từ danh mục có sẵn trên website:
+              </label>
+              <select
+                onChange={(e) => {
+                  if (e.target.value) {
+                    handleAddItem(e.target.value);
+                    e.target.value = '';
+                  }
+                }}
+                defaultValue=""
+                className="w-full bg-paper border border-stone-300 px-3 py-2.5 text-xs text-ink focus:outline-none focus:border-ink"
+              >
+                <option value="" disabled>
+                  + Bấm vào đây để chọn món...
+                </option>
+                {products.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : (
+            <div className="bg-paper-warm border border-stone-300 p-4 space-y-3 text-xs">
+              <p className="font-semibold text-ink">
+                Tự điền sản phẩm bạn muốn nhờ shop order xách tay từ Nhật:
+              </p>
+
+              {customError && (
+                <div className="p-2 bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+                  {customError}
+                </div>
+              )}
+
+              <div>
+                <label className="block uppercase tracking-wider text-ink-soft mb-1 font-medium">
+                  Tên sản phẩm muốn nhờ mua <span className="text-vermilion">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={customName}
+                  onChange={(e) => setCustomName(e.target.value)}
+                  placeholder="Ví dụ: Nước hoa khô Shiro, Bánh Tokyo Banana..."
+                  className="w-full bg-paper border border-stone-300 px-3 py-2 text-xs text-ink focus:outline-none focus:border-ink"
+                />
+              </div>
+
+              <div>
+                <label className="block uppercase tracking-wider text-ink-soft mb-1 font-medium">
+                  Link web Nhật (Amazon JP, Rakuten, Mercari, web hãng...)
+                </label>
+                <input
+                  type="url"
+                  value={customLink}
+                  onChange={(e) => setCustomLink(e.target.value)}
+                  placeholder="https://... (không bắt buộc)"
+                  className="w-full bg-paper border border-stone-300 px-3 py-2 text-xs text-ink focus:outline-none focus:border-ink"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block uppercase tracking-wider text-ink-soft mb-1 font-medium">
+                    Số lượng
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={customQty}
+                    onChange={(e) =>
+                      setCustomQty(Math.max(1, parseInt(e.target.value) || 1))
+                    }
+                    className="w-full bg-paper border border-stone-300 px-3 py-2 text-xs text-ink focus:outline-none focus:border-ink"
+                  />
+                </div>
+
+                <div>
+                  <label className="block uppercase tracking-wider text-ink-soft mb-1 font-medium">
+                    Giá ước tính (₫) — để 0 nếu cần báo giá
+                  </label>
+                  <input
+                    type="text"
+                    value={customPrice}
+                    onChange={(e) => setCustomPrice(e.target.value)}
+                    placeholder="0 ₫ (shop sẽ báo giá)"
+                    className="w-full bg-paper border border-stone-300 px-3 py-2 text-xs text-ink focus:outline-none focus:border-ink"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block uppercase tracking-wider text-ink-soft mb-1 font-medium">
+                  Ghi chú phân loại (màu sắc, size, vị, yêu cầu...)
+                </label>
+                <input
+                  type="text"
+                  value={customNote}
+                  onChange={(e) => setCustomNote(e.target.value)}
+                  placeholder="Ví dụ: Lấy màu 02 cam đất, size L, hạn xa..."
+                  className="w-full bg-paper border border-stone-300 px-3 py-2 text-xs text-ink focus:outline-none focus:border-ink"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={handleAddCustomItem}
+                className="w-full py-2.5 bg-ink text-paper font-semibold uppercase tracking-wider hover:bg-vermilion transition-colors text-xs"
+              >
+                + Thêm món order riêng này vào đơn
+              </button>
+            </div>
+          )}
         </div>
 
+        {/* Danh sách các sản phẩm đã thêm */}
         <div className="divide-y divide-stone-200 border border-stone-200 bg-paper-warm">
           {items.length === 0 ? (
-            <div className="p-8 text-center text-xs text-ink-mute">
-              Chưa có sản phẩm nào. Hãy chọn món phía trên.
+            <div className="p-8 text-center text-xs text-ink-mute space-y-1">
+              <p className="font-medium text-ink">Chưa có sản phẩm nào trong đơn.</p>
+              <p>Hãy chọn món từ danh mục hoặc tự điền sản phẩm bạn muốn nhờ order phía trên.</p>
             </div>
           ) : (
             items.map((item) => (
-              <div key={item.product_id} className="p-4 flex items-center justify-between gap-4">
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-ink leading-snug">
-                    {item.name}
-                  </p>
-                  <p className="text-xs text-ink-mute mt-1 font-serif-jp">
-                    {formatVND(item.price_vnd)}
+              <div key={item.product_id} className="p-4 flex items-start justify-between gap-4">
+                <div className="flex-1 space-y-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <p className="text-sm font-medium text-ink leading-snug">
+                      {item.name}
+                    </p>
+                    {item.is_custom && (
+                      <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 bg-vermilion/10 text-vermilion border border-vermilion/30 font-semibold">
+                        Order riêng
+                      </span>
+                    )}
+                  </div>
+
+                  {item.link && (
+                    <a
+                      href={item.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[11px] text-info hover:underline block truncate max-w-xs"
+                    >
+                      🔗 {item.link}
+                    </a>
+                  )}
+
+                  {item.note && (
+                    <p className="text-xs text-ink-mute italic">
+                      Lưu ý: {item.note}
+                    </p>
+                  )}
+
+                  <p className="text-xs text-ink-mute font-serif-jp">
+                    {item.price_vnd > 0 ? (
+                      formatVND(item.price_vnd)
+                    ) : (
+                      <span className="text-vermilion font-sans font-medium">
+                        Shop sẽ liên hệ báo giá
+                      </span>
+                    )}
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
+
+                <div className="flex flex-col items-end gap-2">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleUpdateQty(item.product_id, -1)}
+                      className="h-7 w-7 border border-stone-300 bg-paper flex items-center justify-center text-sm hover:border-ink"
+                    >
+                      −
+                    </button>
+                    <span className="text-xs font-semibold w-5 text-center">
+                      {item.qty}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleUpdateQty(item.product_id, 1)}
+                      className="h-7 w-7 border border-stone-300 bg-paper flex items-center justify-center text-sm hover:border-ink"
+                    >
+                      +
+                    </button>
+                  </div>
+
                   <button
                     type="button"
-                    onClick={() => handleUpdateQty(item.product_id, -1)}
-                    className="h-7 w-7 border border-stone-300 bg-paper flex items-center justify-center text-sm hover:border-ink"
+                    onClick={() => handleRemoveItem(item.product_id)}
+                    className="text-[11px] text-stone-500 hover:text-rose-600 transition-colors"
                   >
-                    −
-                  </button>
-                  <span className="text-xs font-semibold w-5 text-center">
-                    {item.qty}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleUpdateQty(item.product_id, 1)}
-                    className="h-7 w-7 border border-stone-300 bg-paper flex items-center justify-center text-sm hover:border-ink"
-                  >
-                    +
+                    Xoá món
                   </button>
                 </div>
               </div>
@@ -339,6 +556,7 @@ export function OrderForm({
           )}
         </div>
 
+        {/* Tổng tiền và Gửi đơn */}
         <div className="bg-paper p-6 border border-stone-200 space-y-3">
           <div className="flex justify-between text-xs text-ink-soft">
             <span>Tạm tính hàng:</span>
@@ -350,6 +568,16 @@ export function OrderForm({
               {items.length > 0 ? formatVND(shippingFee) : '0 ₫'}
             </span>
           </div>
+
+          {hasZeroPriceItems && (
+            <div className="p-3 bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-1">
+              <p className="font-semibold">⚠️ Có sản phẩm chờ báo giá</p>
+              <p className="leading-relaxed">
+                Đơn hàng có món tự điền chưa có giá. Shop sẽ kiểm tra giá tại Nhật và nhắn tin báo giá cụ thể cho bạn qua Zalo trước khi xác nhận tiền cọc.
+              </p>
+            </div>
+          )}
+
           <div className="h-[1px] bg-stone-200 my-2" />
           <div className="flex justify-between text-base font-semibold text-ink">
             <span>Tổng thanh toán:</span>
@@ -364,7 +592,7 @@ export function OrderForm({
           <button
             type="submit"
             disabled={isSubmitting || items.length === 0}
-            className="w-full mt-4 py-4 bg-ink text-paper text-xs uppercase tracking-widest font-medium hover:bg-vermilion disabled:opacity-50 transition-colors"
+            className="w-full mt-4 py-4 bg-ink text-paper text-xs uppercase tracking-widest font-medium hover:bg-vermilion disabled:opacity-50 transition-colors cursor-pointer"
           >
             {isSubmitting ? 'Đang gửi thông tin...' : 'Gửi đơn đặt hàng →'}
           </button>

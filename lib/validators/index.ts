@@ -36,13 +36,16 @@ export const orderFormSchema = z.object({
   customer_phone: z.string().min(9, 'Số điện thoại không hợp lệ').max(15),
   customer_zalo: z.string().optional().nullable(),
   address: z.string().optional().nullable(),
-  batch_id: z.string().uuid().optional().nullable(),
+  batch_id: z.string().optional().nullable(),
   items: z.array(
     z.object({
-      product_id: z.string().uuid(),
-      name: z.string(),
+      product_id: z.string().min(1),
+      name: z.string().min(1, 'Tên sản phẩm không được để trống'),
       qty: z.number().int().positive(),
       price_vnd: z.number().int().nonnegative(),
+      is_custom: z.boolean().optional(),
+      link: z.string().optional().nullable(),
+      note: z.string().optional().nullable(),
     })
   ).min(1, 'Vui lòng chọn ít nhất 1 sản phẩm'),
   admin_note: z.string().optional().nullable(),

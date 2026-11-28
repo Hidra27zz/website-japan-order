@@ -79,12 +79,42 @@ export default async function AdminOrderDetailPage({
             </h3>
             <div className="divide-y divide-stone-100">
               {order.items.map((item, idx) => (
-                <div key={idx} className="py-3 flex justify-between text-sm">
-                  <span>
-                    <strong>{item.qty}x</strong> {item.name}
-                  </span>
-                  <span className="font-serif-jp font-medium">
-                    {formatVND(item.price_vnd * item.qty)}
+                <div key={idx} className="py-3 flex justify-between items-start text-sm gap-4">
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span>
+                        <strong>{item.qty}x</strong> {item.name}
+                      </span>
+                      {item.is_custom && (
+                        <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 bg-vermilion/10 text-vermilion border border-vermilion/30 font-semibold">
+                          Order riêng
+                        </span>
+                      )}
+                    </div>
+                    {item.link && (
+                      <a
+                        href={item.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs text-info hover:underline block font-mono"
+                      >
+                        🔗 Mở link nguồn sản phẩm ↗
+                      </a>
+                    )}
+                    {item.note && (
+                      <p className="text-xs text-ink-mute italic">
+                        Lưu ý của khách: {item.note}
+                      </p>
+                    )}
+                  </div>
+                  <span className="font-serif-jp font-medium whitespace-nowrap">
+                    {item.price_vnd > 0 ? (
+                      formatVND(item.price_vnd * item.qty)
+                    ) : (
+                      <span className="text-vermilion font-sans text-xs font-semibold">
+                        Chờ báo giá
+                      </span>
+                    )}
                   </span>
                 </div>
               ))}

@@ -90,7 +90,12 @@ export async function createPublicOrder(formData: unknown) {
 
     // Gửi thông báo Telegram tức thời cho chủ shop
     const itemsSummary = parsed.items
-      .map((it) => `• ${it.qty}x ${it.name}`)
+      .map(
+        (it) =>
+          `• ${it.qty}x ${it.name}${it.is_custom ? ' <i>[Order riêng]</i>' : ''}${
+            it.link ? `\n   🔗 Link: ${it.link}` : ''
+          }${it.note ? `\n   📝 Note: ${it.note}` : ''}`
+      )
       .join('\n');
 
     notifyTelegram(

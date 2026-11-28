@@ -78,6 +78,9 @@ export interface OrderItem {
   name: string;
   qty: number;
   price_vnd: number;
+  is_custom?: boolean;
+  link?: string | null;
+  note?: string | null;
 }
 
 export interface Order {

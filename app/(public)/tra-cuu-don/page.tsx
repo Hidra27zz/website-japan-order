@@ -11,7 +11,14 @@ interface OrderTrackingResult {
   code: string;
   customer_name: string;
   customer_phone: string;
-  items: { name: string; qty: number; price_vnd: number }[];
+  items: {
+    name: string;
+    qty: number;
+    price_vnd: number;
+    is_custom?: boolean;
+    link?: string;
+    note?: string;
+  }[];
   subtotal: number;
   shipping_fee: number;
   total: number;
@@ -160,11 +167,43 @@ export default function OrderTrackingPage() {
             <p className="label-caps text-ink">DANH SÁCH MÓN ĐẶT</p>
             <div className="divide-y divide-stone-200 bg-paper border border-stone-200">
               {order.items?.map((it, idx) => (
-                <div key={idx} className="p-3.5 flex justify-between text-xs">
-                  <span>
-                    <strong>{it.qty}x</strong> {it.name}
+                <div key={idx} className="p-3.5 flex justify-between items-start text-xs gap-4">
+                  <div className="space-y-0.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span>
+                        <strong>{it.qty}x</strong> {it.name}
+                      </span>
+                      {it.is_custom && (
+                        <span className="text-[9px] uppercase font-mono px-1 py-0.2 bg-vermilion/10 text-vermilion border border-vermilion/30 font-semibold">
+                          Order riêng
+                        </span>
+                      )}
+                    </div>
+                    {it.link && (
+                      <a
+                        href={it.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[11px] text-info hover:underline block truncate max-w-xs"
+                      >
+                        🔗 Link tham khảo
+                      </a>
+                    )}
+                    {it.note && (
+                      <p className="text-[11px] text-ink-mute italic">
+                        Lưu ý: {it.note}
+                      </p>
+                    )}
+                  </div>
+                  <span className="font-serif-jp whitespace-nowrap">
+                    {it.price_vnd > 0 ? (
+                      formatVND(it.price_vnd * it.qty)
+                    ) : (
+                      <span className="text-vermilion font-sans font-medium">
+                        Shop báo giá sau
+                      </span>
+                    )}
                   </span>
-                  <span className="font-serif-jp">{formatVND(it.price_vnd * it.qty)}</span>
                 </div>
               ))}
             </div>
