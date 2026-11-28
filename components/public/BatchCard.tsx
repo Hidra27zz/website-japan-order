@@ -40,33 +40,31 @@ export function BatchCard({ batch, productCount = 0 }: BatchCardProps) {
             )}
           </div>
 
-          <h3 className="font-serif-jp text-2xl text-ink font-medium leading-snug mb-3">
+          <h3 className="font-serif-jp text-2xl text-ink font-semibold leading-snug mb-3">
             {batch.title}
           </h3>
 
           {batch.description && (
-            <p className="text-ink-soft text-sm leading-relaxed line-clamp-2 mb-6">
+            <p className="text-ink-soft text-sm leading-relaxed tracking-normal line-clamp-2 mb-6 font-normal">
               {batch.description}
             </p>
+          )}
+
+          {batch.shipping_note && (
+            <div className="p-3 bg-paper-warm border border-stone-200 text-xs text-ink-mute mb-4">
+              {batch.shipping_note}
+            </div>
           )}
         </div>
       </div>
 
-      <div className="p-6 md:p-8 pt-0">
-        <div className="pt-4 border-t border-stone-200 flex items-center justify-between">
-          <span className="text-xs text-ink-mute tracking-wider uppercase">
-            {productCount > 0
-              ? `${productCount} sản phẩm trong đợt`
-              : 'Dự kiến về: ' + formatDate(batch.expected_arrival)}
-          </span>
-
-          <Link
-            href={`/dot-order/${batch.slug}`}
-            className="inline-flex items-center text-xs uppercase tracking-widest font-semibold text-ink hover:text-vermilion transition-colors"
-          >
-            Xem đợt gom →
-          </Link>
-        </div>
+      <div className="px-6 pb-6 md:px-8 md:pb-8 pt-0">
+        <Link
+          href={`/dot-order/${batch.slug}`}
+          className="block w-full py-3 text-center bg-ink text-paper text-xs uppercase tracking-widest font-semibold hover:bg-vermilion transition-colors"
+        >
+          Xem chi tiết đợt order →
+        </Link>
       </div>
     </div>
   );

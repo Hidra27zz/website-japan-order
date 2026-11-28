@@ -27,14 +27,16 @@
   --color-warning: #B8860B;
   --color-info: #4A6FA5;
 
-  /* Font chuyên biệt 100% cho Tiếng Việt: Be Vietnam Pro chuẩn sắc nét mọi dấu câu */
-  --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-serif: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Font chuyên biệt cao cấp 100% cho Tiếng Việt: Plus Jakarta Sans & Inter - chuẩn sắc nét mọi dấu câu, không lệch dấu */
+  --font-sans: "Plus Jakarta Sans", "Inter", "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Plus Jakarta Sans", "Inter", "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 html {
-  font-feature-settings: 'kern' 1;
+  font-feature-settings: 'kern' 1, 'liga' 1;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   background-color: var(--color-paper);
   color: var(--color-ink);
 }
@@ -43,20 +45,25 @@ body {
   font-family: var(--font-sans);
   background-color: var(--color-paper);
   color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 .font-serif-jp {
   font-family: var(--font-serif);
 }
 
-.font-sans-jp {
+/* Base custom utility styles */
+.badge-stamp {
   font-family: var(--font-sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 .label-caps {
-  font-family: var(--font-sans);
   font-size: 0.75rem;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
   font-weight: 500;
 }
