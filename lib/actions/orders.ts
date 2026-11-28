@@ -3,10 +3,19 @@
 import { revalidatePath } from 'next/cache';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { orderFormSchema, contactSchema } from '@/lib/validators';
+import { notifyTelegram } from '@/lib/telegram';
+import { formatVND } from '@/lib/utils';
+import { checkRateLimit } from '@/lib/rate-limit';
 
 export async function createPublicOrder(formData: unknown) {
   try {
     const parsed = orderFormSchema.parse(formData);
+
+    // Rate limit: tối đa 5 đơn / 5 phút trên 1 SĐT để chống spam bot
+    const { allowed } = checkRateLimit(`order_${parsed.customer_phone}`, 5, 5 * 60 * 1000);
+    if (!allowed) {
+      return { ok: false, error: 'Bạn đã gửi nhiều đơn liên tục. Vui lòng đợi trong giây lát hoặc liên hệ hotline.' };
+    }
 
     const subtotal = parsed.items.reduce(
       (sum, item) => sum + item.price_vnd * item.qty,
@@ -68,10 +77,35 @@ export async function createPublicOrder(formData: unknown) {
       return { ok: false, error: error.message };
     }
 
+    // Ghi audit log
+    if (order?.id) {
+      await supabaseAdmin.from('order_logs').insert({
+        order_id: order.id,
+        action: 'create',
+        new_status: 'new',
+        note: `Đơn đặt từ web bởi khách ${parsed.customer_name}`,
+        performed_by: 'customer',
+      });
+    }
+
+    // Gửi thông báo Telegram tức thời cho chủ shop
+    const itemsSummary = parsed.items
+      .map((it) => `• ${it.qty}x ${it.name}`)
+      .join('\n');
+
+    notifyTelegram(
+      `🛍️ <b>ĐƠN ĐẶT HÀNG MỚI</b>: <code>${order?.code || 'MỚI'}</code>\n` +
+      `👤 <b>Khách hàng:</b> ${parsed.customer_name} (${parsed.customer_phone})\n` +
+      `📍 <b>Địa chỉ:</b> ${parsed.address || 'Chưa cung cấp'}\n` +
+      `📦 <b>Sản phẩm:</b>\n${itemsSummary}\n` +
+      `💰 <b>Tổng tiền:</b> <b>${formatVND(total)}</b>`
+    ).catch(() => {});
+
     revalidatePath('/admin/don-hang');
     return { ok: true, order };
-  } catch (err: any) {
-    return { ok: false, error: err.message || 'Lỗi xử lý đơn hàng' };
+  } catch (err: unknown) {
+    const errorMsg = err instanceof Error ? err.message : 'Lỗi xử lý đơn hàng';
+    return { ok: false, error: errorMsg };
   }
 }
 
@@ -83,8 +117,44 @@ export async function submitContact(formData: unknown) {
       .insert(parsed);
 
     if (error) return { ok: false, error: error.message };
+
+    notifyTelegram(
+      `📬 <b>Tin nhắn liên hệ mới</b>\n` +
+      `👤 <b>Người gửi:</b> ${parsed.name} (${parsed.phone || 'Không SĐT'})\n` +
+      `✉️ <b>Email:</b> ${parsed.email || '—'}\n` +
+      `📝 <b>Nội dung:</b> ${parsed.content}`
+    ).catch(() => {});
+
     return { ok: true };
-  } catch (err: any) {
-    return { ok: false, error: err.message || 'Lỗi gửi tin nhắn' };
+  } catch (err: unknown) {
+    const errorMsg = err instanceof Error ? err.message : 'Lỗi gửi tin nhắn';
+    return { ok: false, error: errorMsg };
+  }
+}
+
+export async function lookupOrderAction(code: string, phone: string) {
+  try {
+    const trimmedCode = code.trim().toUpperCase();
+    const trimmedPhone = phone.trim();
+
+    if (!trimmedCode || !trimmedPhone) {
+      return { ok: false, error: 'Vui lòng nhập cả mã đơn và số điện thoại.' };
+    }
+
+    const { data: order, error } = await supabaseAdmin
+      .from('orders')
+      .select('id, code, customer_name, customer_phone, items, subtotal, shipping_fee, total, deposit, status, created_at, tracking_code, carrier')
+      .eq('code', trimmedCode)
+      .eq('customer_phone', trimmedPhone)
+      .maybeSingle();
+
+    if (error || !order) {
+      return { ok: false, error: 'Không tìm thấy đơn hàng phù hợp với thông tin đã nhập.' };
+    }
+
+    return { ok: true, order };
+  } catch (err: unknown) {
+    const errorMsg = err instanceof Error ? err.message : 'Lỗi tra cứu';
+    return { ok: false, error: errorMsg };
   }
 }

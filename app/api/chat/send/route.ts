@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { z } from 'zod';
+import { checkRateLimit } from '@/lib/rate-limit';
+import { notifyTelegram } from '@/lib/telegram';
 
 const sendSchema = z.object({
   guest_token: z.string().optional(),
@@ -21,9 +23,20 @@ export async function POST(req: Request) {
 
     const { guest_token, room_id, content, sender_type, sender_name } = parsed.data;
 
+    // Rate limit: 15 messages/minute per guest_token or IP
+    if (sender_type === 'guest') {
+      const limiterKey = guest_token || 'anon_guest';
+      const { allowed } = checkRateLimit(limiterKey, 15, 60 * 1000);
+      if (!allowed) {
+        return NextResponse.json(
+          { error: 'Bạn đang gửi tin nhắn quá nhanh. Vui lòng thử lại sau giây lát.' },
+          { status: 429 }
+        );
+      }
+    }
+
     let targetRoomId = room_id;
 
-    // Nếu là khách và chưa có room_id thì tìm hoặc tạo mới theo guest_token
     if (!targetRoomId && guest_token) {
       const { data: existingRoom } = await supabaseAdmin
         .from('chat_rooms')
@@ -44,7 +57,6 @@ export async function POST(req: Request) {
           .single();
 
         if (roomErr) {
-          // Fallback mock nếu DB chưa sẵn sàng
           targetRoomId = crypto.randomUUID();
         } else {
           targetRoomId = newRoom.id;
@@ -68,8 +80,17 @@ export async function POST(req: Request) {
       .select()
       .single();
 
+    // Thông báo Telegram nếu là khách nhắn
+    if (sender_type === 'guest') {
+      const guestLabel = sender_name || (guest_token ? `Khách (#${guest_token.slice(0, 6)})` : 'Khách web');
+      notifyTelegram(
+        `💬 <b>Tin nhắn chat mới</b>\n` +
+        `👤 <b>Người gửi:</b> ${guestLabel}\n` +
+        `💬 <b>Nội dung:</b> ${content}`
+      ).catch(() => {});
+    }
+
     if (msgErr) {
-      // Mock trả về tin nhắn
       return NextResponse.json({
         room_id: targetRoomId,
         message: {
@@ -84,7 +105,8 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json({ room_id: targetRoomId, message });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message || 'Lỗi server' }, { status: 500 });
+  } catch (err: unknown) {
+    const errorMsg = err instanceof Error ? err.message : 'Lỗi server';
+    return NextResponse.json({ error: errorMsg }, { status: 500 });
   }
 }

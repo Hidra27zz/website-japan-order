@@ -2,9 +2,9 @@ import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
 import { getProductBySlug, getProducts } from '@/lib/queries';
 import { ProductCard } from '@/components/public/ProductCard';
-import { formatVND } from '@/lib/utils';
 import ReactMarkdown from 'react-markdown';
 
 interface ProductDetailPageProps {
@@ -14,6 +14,32 @@ interface ProductDetailPageProps {
 }
 
 export const revalidate = 60;
+
+export async function generateMetadata({
+  params,
+}: ProductDetailPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const product = await getProductBySlug(slug);
+
+  if (!product) {
+    return { title: 'Không tìm thấy sản phẩm' };
+  }
+
+  const title = `${product.name} | みせ Hàng Nhật`;
+  const description =
+    product.short_desc ||
+    `Sản phẩm nội địa Nhật Bản ${product.name} chính hãng xách tay theo đợt.`;
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      images: product.images?.[0] ? [{ url: product.images[0] }] : [],
+    },
+  };
+}
 
 export default async function ProductDetailPage({
   params,
@@ -25,7 +51,26 @@ export default async function ProductDetailPage({
     notFound();
   }
 
-  // Lấy các sản phẩm liên quan cùng danh mục
+  // JSON-LD Structured Data
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    image: product.images,
+    description: product.short_desc || product.description,
+    brand: {
+      '@type': 'Brand',
+      name: product.brand || 'Nội địa Nhật',
+    },
+    offers: {
+      '@type': 'AggregateOffer',
+      priceCurrency: 'VND',
+      availability: product.is_active
+        ? 'https://schema.org/InStock'
+        : 'https://schema.org/OutOfStock',
+    },
+  };
+
   const relatedProducts = (await getProducts({ category: product.category, limit: 4 }))
     .filter((p) => p.slug !== product.slug)
     .slice(0, 3);
@@ -36,6 +81,11 @@ export default async function ProductDetailPage({
 
   return (
     <div className="max-w-[1200px] mx-auto px-6 md:px-10 py-12 md:py-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
       {/* Breadcrumb */}
       <nav className="flex items-center gap-2 text-xs text-ink-mute mb-8 uppercase tracking-widest">
         <Link href="/" className="hover:text-ink">
@@ -53,7 +103,6 @@ export default async function ProductDetailPage({
 
       {/* Main product showcase */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 pb-16 border-b border-stone-200">
-        {/* Left: Product Images Gallery */}
         <div className="lg:col-span-7 space-y-4">
           <div className="relative aspect-[4/5] w-full bg-paper-warm border border-stone-200 overflow-hidden">
             <Image
@@ -66,7 +115,6 @@ export default async function ProductDetailPage({
             />
           </div>
 
-          {/* Sub thumbnails if any */}
           {product.images && product.images.length > 1 && (
             <div className="flex items-center gap-3 overflow-x-auto pb-2">
               {product.images.map((img: string, idx: number) => (
@@ -81,7 +129,6 @@ export default async function ProductDetailPage({
           )}
         </div>
 
-        {/* Right: Product Details & Order Action */}
         <div className="lg:col-span-5 flex flex-col justify-between">
           <div className="space-y-6">
             <div>
@@ -112,7 +159,6 @@ export default async function ProductDetailPage({
               </p>
             )}
 
-            {/* Thông số kỹ thuật */}
             {product.specs && Object.keys(product.specs).length > 0 && (
               <div className="bg-paper-warm p-5 border border-stone-200 space-y-2">
                 <h4 className="label-caps text-ink mb-3">Quy cách & Đặc tính</h4>
@@ -128,7 +174,6 @@ export default async function ProductDetailPage({
             )}
           </div>
 
-          {/* Action box */}
           <div className="pt-8 border-t border-stone-200 mt-8 space-y-4">
             <div className="flex items-center justify-between">
               <span className="label-caps text-ink-mute">Tình trạng order</span>
@@ -152,7 +197,6 @@ export default async function ProductDetailPage({
         </div>
       </div>
 
-      {/* Bài viết chi tiết (Markdown) */}
       {product.description && (
         <section className="py-16 border-b border-stone-200">
           <h2 className="font-serif-jp text-2xl text-ink font-medium mb-6">
@@ -164,7 +208,6 @@ export default async function ProductDetailPage({
         </section>
       )}
 
-      {/* Sản phẩm cùng danh mục */}
       {relatedProducts.length > 0 && (
         <section className="pt-16">
           <h3 className="label-caps text-ink-mute mb-2">CÙNG DANH MỤC</h3>

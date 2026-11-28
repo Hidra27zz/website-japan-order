@@ -25,7 +25,7 @@ export function Footer() {
 
           {/* Quick links */}
           <div>
-            <h4 className="label-caps text-ink mb-4">Danh mục</h4>
+            <h4 className="label-caps text-ink mb-4">Danh mục & Tra cứu</h4>
             <ul className="space-y-2.5 text-sm text-ink-soft">
               <li>
                 <Link href="/san-pham?category=my-pham" className="hover:text-vermilion transition-colors">
@@ -47,6 +47,11 @@ export function Footer() {
                   Lịch các đợt order
                 </Link>
               </li>
+              <li>
+                <Link href="/tra-cuu-don" className="text-vermilion font-medium hover:underline">
+                  Tra cứu tiến độ đơn hàng
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -54,7 +59,16 @@ export function Footer() {
           <div>
             <h4 className="label-caps text-ink mb-4">Kết nối</h4>
             <ul className="space-y-2.5 text-sm text-ink-soft">
-              <li>Hotline / Zalo: 0901 234 567</li>
+              <li>
+                <a
+                  href="https://zalo.me/0901234567"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover:text-vermilion font-medium underline"
+                >
+                  Nhắn Zalo: 0901 234 567 ↗
+                </a>
+              </li>
               <li>Tư vấn 1:1 qua Chatbox</li>
               <li>Thời gian chốt gom: Định kỳ 2 lần/tháng</li>
               <li>

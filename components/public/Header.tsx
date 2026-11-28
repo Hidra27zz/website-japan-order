@@ -34,10 +34,16 @@ export function Header() {
             Đợt gom hàng
           </Link>
           <Link
+            href="/tra-cuu-don"
+            className="text-xs uppercase tracking-widest text-ink hover:text-vermilion transition-colors font-medium"
+          >
+            Tra cứu đơn
+          </Link>
+          <Link
             href="/lien-he"
             className="text-xs uppercase tracking-widest text-ink hover:text-vermilion transition-colors font-medium"
           >
-            Liên hệ & Hỗ trợ
+            Liên hệ
           </Link>
         </nav>
 
