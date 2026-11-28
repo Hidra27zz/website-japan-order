@@ -14,6 +14,8 @@ export async function middleware(request: NextRequest) {
   const isAdminRoute = pathname.startsWith('/admin');
   const isAdminLoginPage = pathname === '/admin/login';
   const isOrderRoute = pathname.startsWith('/dat-hang');
+  const isAccountRoute = pathname.startsWith('/tai-khoan');
+  const isCustomerLoginPage = pathname === '/dang-nhap';
 
   if (isSupabaseConfigured && url && key) {
     const supabase = createServerClient(url, key, {
@@ -43,9 +45,13 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(new URL('/admin', request.url));
     }
 
-    if (isOrderRoute && !user) {
+    if ((isOrderRoute || isAccountRoute) && !user) {
       const target = encodeURIComponent(pathname + request.nextUrl.search);
       return NextResponse.redirect(new URL(`/dang-nhap?redirect=${target}`, request.url));
+    }
+
+    if (isCustomerLoginPage && user) {
+      return NextResponse.redirect(new URL('/tai-khoan', request.url));
     }
 
     return response;
@@ -63,14 +69,18 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL('/admin', request.url));
   }
 
-  if (isOrderRoute && !customerCookie) {
+  if ((isOrderRoute || isAccountRoute) && !customerCookie) {
     const target = encodeURIComponent(pathname + request.nextUrl.search);
     return NextResponse.redirect(new URL(`/dang-nhap?redirect=${target}`, request.url));
+  }
+
+  if (isCustomerLoginPage && customerCookie && !request.nextUrl.searchParams.get('redirect')) {
+    return NextResponse.redirect(new URL('/tai-khoan', request.url));
   }
 
   return response;
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/dat-hang/:path*'],
+  matcher: ['/admin/:path*', '/dat-hang/:path*', '/tai-khoan/:path*', '/dang-nhap'],
 };

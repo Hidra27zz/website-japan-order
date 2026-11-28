@@ -1,10 +1,14 @@
 import React from 'react';
 import Link from 'next/link';
 import { HankoStamp } from './HankoStamp';
-import { getCustomerSession } from '@/lib/auth/session';
+import { HeaderNav } from './HeaderNav';
+import { getCustomerSession, getAdminSession } from '@/lib/auth/session';
 
 export async function Header() {
-  const customer = await getCustomerSession();
+  const [customer, admin] = await Promise.all([
+    getCustomerSession(),
+    getAdminSession(),
+  ]);
 
   return (
     <header className="sticky top-0 z-40 bg-paper/95 backdrop-blur-md border-b border-stone-200">
@@ -22,58 +26,8 @@ export async function Header() {
           </div>
         </Link>
 
-        {/* Navigation Menu */}
-        <nav className="hidden md:flex items-center gap-8">
-          <Link
-            href="/san-pham"
-            className="text-xs uppercase tracking-widest text-ink hover:text-vermilion transition-colors font-medium"
-          >
-            Sản phẩm
-          </Link>
-          <Link
-            href="/dot-order"
-            className="text-xs uppercase tracking-widest text-ink hover:text-vermilion transition-colors font-medium"
-          >
-            Đợt gom hàng
-          </Link>
-          <Link
-            href="/tra-cuu-don"
-            className="text-xs uppercase tracking-widest text-ink hover:text-vermilion transition-colors font-medium"
-          >
-            Tra cứu đơn
-          </Link>
-          <Link
-            href="/lien-he"
-            className="text-xs uppercase tracking-widest text-ink hover:text-vermilion transition-colors font-medium"
-          >
-            Liên hệ
-          </Link>
-        </nav>
-
-        {/* CTA & Customer Auth */}
-        <div className="flex items-center gap-4">
-          {customer ? (
-            <Link
-              href="/tai-khoan"
-              className="hidden sm:inline-block text-xs uppercase tracking-widest text-ink hover:text-vermilion font-medium transition-colors"
-            >
-              {customer.name}
-            </Link>
-          ) : (
-            <Link
-              href="/dang-nhap"
-              className="hidden sm:inline-block text-xs uppercase tracking-widest text-ink-mute hover:text-ink transition-colors"
-            >
-              Đăng nhập
-            </Link>
-          )}
-          <Link
-            href="/dat-hang"
-            className="px-5 py-2.5 bg-ink text-paper text-xs uppercase tracking-widest font-medium hover:bg-vermilion transition-colors duration-200"
-          >
-            Đặt hàng
-          </Link>
-        </div>
+        {/* Client Interactive Nav (Desktop & Mobile, with Customer/Admin separation) */}
+        <HeaderNav customer={customer} admin={admin} />
       </div>
     </header>
   );

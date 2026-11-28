@@ -31,14 +31,18 @@ export default function AdminLoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-6 bg-paper">
-      <div className="w-full max-w-md bg-paper border border-stone-200 p-8 md:p-10 shadow-xs space-y-8">
+      <div className="w-full max-w-md bg-paper border border-stone-200 p-8 md:p-10 shadow-xs space-y-6">
+        <div className="bg-vermilion/10 border border-vermilion/30 p-2.5 text-center text-xs text-vermilion font-medium">
+          🔒 CỔNG QUẢN TRỊ VIÊN (ADMIN PORTAL)
+        </div>
+
         <div className="text-center space-y-3">
           <HankoStamp text="管理" size="md" />
           <h1 className="font-serif-jp text-2xl font-medium text-ink">
             Đăng Nhập Quản Trị Viên
           </h1>
           <p className="text-xs text-ink-mute tracking-wider uppercase">
-            Khu vực dành riêng cho Admin · みせ
+            Dành riêng cho chủ shop quản lý đơn hàng & sản phẩm
           </p>
         </div>
 
@@ -80,24 +84,35 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-3 bg-ink text-paper text-xs uppercase tracking-widest font-medium hover:bg-vermilion disabled:opacity-50 transition-colors"
+            className="w-full py-3 bg-ink text-paper text-xs uppercase tracking-widest font-medium hover:bg-vermilion disabled:opacity-50 transition-colors cursor-pointer"
           >
             {isLoading ? 'Đang xác thực...' : 'Đăng nhập quản trị →'}
           </button>
         </form>
 
         <div className="p-3 bg-paper-warm border border-stone-200 text-[11px] text-ink-mute text-center">
-          Tài khoản test local: <code className="text-ink font-semibold">admin@mise.jp</code> /{' '}
+          Tài khoản admin mặc định: <code className="text-ink font-semibold">admin@mise.jp</code> /{' '}
           <code className="text-ink font-semibold">admin123</code>
         </div>
 
-        <div className="pt-2 border-t border-stone-200 text-center">
-          <Link
-            href="/"
-            className="text-xs text-ink-mute hover:text-ink tracking-wider uppercase"
-          >
-            ← Quay về trang khách hàng
-          </Link>
+        <div className="pt-3 border-t border-stone-200 space-y-2 text-center text-xs">
+          <div>
+            <span className="text-ink-mute">Bạn là khách mua hàng? </span>
+            <Link
+              href="/dang-nhap"
+              className="text-vermilion font-medium hover:underline inline-block ml-1"
+            >
+              Đăng nhập Khách hàng tại đây →
+            </Link>
+          </div>
+          <div>
+            <Link
+              href="/"
+              className="text-xs text-ink-mute hover:text-ink tracking-wider uppercase block pt-1"
+            >
+              ← Quay về trang chủ
+            </Link>
+          </div>
         </div>
       </div>
     </div>

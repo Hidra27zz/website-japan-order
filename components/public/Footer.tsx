@@ -54,24 +54,39 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="label-caps text-ink mb-4">Kết nối</h4>
+            <h4 className="label-caps text-ink mb-4">Tài khoản & Quản trị</h4>
             <ul className="space-y-2.5 text-sm text-ink-soft">
               <li>
+                <Link href="/dang-nhap" className="hover:text-vermilion transition-colors flex items-center gap-1.5 font-medium">
+                  <span>👤</span>
+                  <span>Đăng nhập Khách hàng</span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/dang-nhap" className="hover:text-vermilion transition-colors text-xs text-ink-mute pl-5">
+                  Tạo tài khoản mới
+                </Link>
+              </li>
+              <li className="pt-2 border-t border-stone-200/60">
+                <Link href="/admin/login" className="hover:text-vermilion transition-colors flex items-center gap-1.5 font-medium">
+                  <span>⚙️</span>
+                  <span>Đăng nhập Quản trị (Admin)</span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/admin" className="hover:text-vermilion transition-colors text-xs text-ink-mute pl-5">
+                  Bảng điều khiển Admin
+                </Link>
+              </li>
+              <li className="pt-2">
                 <a
                   href="https://zalo.me/0901234567"
                   target="_blank"
                   rel="noreferrer"
-                  className="hover:text-vermilion font-medium underline"
+                  className="hover:text-vermilion font-medium underline block text-xs"
                 >
-                  Nhắn Zalo: 0901 234 567 ↗
+                  Hotline/Zalo: 0901 234 567 ↗
                 </a>
-              </li>
-              <li>Tư vấn 1:1 qua Chatbox</li>
-              <li>Thời gian chốt gom: Định kỳ 2 lần/tháng</li>
-              <li>
-                <Link href="/dang-nhap" className="hover:text-vermilion transition-colors">
-                  Đăng nhập / Đăng ký thành viên
-                </Link>
               </li>
             </ul>
           </div>
