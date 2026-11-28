@@ -2,11 +2,13 @@
 
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import {
   ADMIN_COOKIE_NAME,
   CUSTOMER_COOKIE_NAME,
   isSupabaseConfigured,
+  getCustomerSession,
 } from '@/lib/auth/session';
 
 export async function adminSignInAction(email: string, password: string) {
@@ -177,4 +179,106 @@ export async function customerSignOutAction() {
   const cookieStore = await cookies();
   cookieStore.delete(CUSTOMER_COOKIE_NAME);
   redirect('/');
+}
+
+// Cập nhật thông tin hồ sơ khách hàng
+export async function updateCustomerProfileAction(formData: FormData) {
+  const session = await getCustomerSession();
+  if (!session) {
+    return { ok: false, error: 'Bạn chưa đăng nhập.' };
+  }
+
+  const name = (formData.get('name') as string)?.trim();
+  const phone = (formData.get('phone') as string)?.trim();
+  const address = (formData.get('address') as string)?.trim() || '';
+
+  if (!name || !phone) {
+    return { ok: false, error: 'Vui lòng điền đầy đủ họ tên và số điện thoại.' };
+  }
+
+  try {
+    if (isSupabaseConfigured()) {
+      const supabase = await createClient();
+      await supabase.auth.updateUser({
+        data: {
+          full_name: name,
+          phone,
+          address,
+        },
+      });
+
+      // Update in profiles table if exists
+      await supabase
+        .from('profiles')
+        .update({
+          full_name: name,
+          phone,
+          address,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', session.id);
+    }
+
+    // Luôn cập nhật session cookie
+    const cookieStore = await cookies();
+    cookieStore.set(
+      CUSTOMER_COOKIE_NAME,
+      JSON.stringify({
+        ...session,
+        name,
+        phone,
+        address,
+      }),
+      {
+        httpOnly: true,
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 60 * 60 * 24 * 30,
+      }
+    );
+
+    revalidatePath('/tai-khoan');
+    return { ok: true };
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : 'Lỗi cập nhật hồ sơ';
+    return { ok: false, error: msg };
+  }
+}
+
+// Đổi mật khẩu tài khoản khách hàng
+export async function updateCustomerPasswordAction(formData: FormData) {
+  const session = await getCustomerSession();
+  if (!session) {
+    return { ok: false, error: 'Bạn chưa đăng nhập.' };
+  }
+
+  const newPassword = formData.get('new_password') as string;
+  const confirmPassword = formData.get('confirm_password') as string;
+
+  if (!newPassword || newPassword.length < 6) {
+    return { ok: false, error: 'Mật khẩu mới tối thiểu 6 ký tự.' };
+  }
+
+  if (newPassword !== confirmPassword) {
+    return { ok: false, error: 'Xác nhận mật khẩu mới không trùng khớp.' };
+  }
+
+  try {
+    if (isSupabaseConfigured()) {
+      const supabase = await createClient();
+      const { error } = await supabase.auth.updateUser({
+        password: newPassword,
+      });
+
+      if (error) {
+        return { ok: false, error: error.message };
+      }
+    }
+
+    revalidatePath('/tai-khoan');
+    return { ok: true };
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : 'Lỗi đổi mật khẩu';
+    return { ok: false, error: msg };
+  }
 }

@@ -433,6 +433,27 @@ export const getOrders = cache(async () => {
   return FALLBACK_ORDERS;
 });
 
+export const getOrdersByCustomer = cache(async (phone?: string, email?: string) => {
+  try {
+    const supabase = await createClient();
+    let query = supabase
+      .from('orders')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (phone) {
+      query = query.eq('customer_phone', phone);
+    }
+    const { data } = await query;
+    if (data && data.length > 0) return data as Order[];
+  } catch {}
+
+  if (phone) {
+    const matched = FALLBACK_ORDERS.filter((o) => o.customer_phone === phone);
+    if (matched.length > 0) return matched;
+  }
+  return FALLBACK_ORDERS;
+});
+
 export const getOrderById = cache(async (id: string) => {
   try {
     const supabase = await createClient();
