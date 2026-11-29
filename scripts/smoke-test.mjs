@@ -59,7 +59,8 @@ const layoutContent = fs.readFileSync(layoutPath, 'utf-8');
 assert(
   'SMOKE-04',
   'Cấu hình Font chuẩn tiếng Việt (Be Vietnam Pro) không còn font Nhật',
-  (layoutContent.includes('Be+Vietnam+Pro') || layoutContent.includes('Be Vietnam Pro')) &&
+  // next/font/google dùng tên hàm Be_Vietnam_Pro (không phải string), nên check theo nhiều dạng
+  (layoutContent.includes('Be_Vietnam_Pro') || layoutContent.includes('Be+Vietnam+Pro') || layoutContent.includes('Be Vietnam Pro') || cssContent.includes('Be Vietnam Pro')) &&
     !cssContent.includes('Noto Sans JP') &&
     !cssContent.includes('Noto Serif JP')
 );

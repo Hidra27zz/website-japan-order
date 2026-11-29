@@ -1,5 +1,17 @@
 import type { Metadata } from 'next';
+import { Be_Vietnam_Pro } from 'next/font/google';
 import './globals.css';
+
+// Font được thiết kế riêng cho tiếng Việt — hỗ trợ toàn bộ dấu câu (ngã, huyền, sắc, nặng, hỏi)
+// Dùng next/font/google để self-host, đảm bảo subset vietnamese U+1EA0-U+1EF9 load đúng
+const beVietnamPro = Be_Vietnam_Pro({
+  subsets: ['vietnamese', 'latin'],
+  weight: ['300', '400', '500', '600', '700', '800'],
+  style: ['normal', 'italic'],
+  variable: '--font-sans',
+  display: 'swap',
+  preload: true,
+});
 
 export const metadata: Metadata = {
   title: 'MISE JAPAN — Hàng Nhật Nội Địa & Gom Order Xách Tay',
@@ -13,16 +25,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="vi">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        {/* Font chữ hiện đại, hỗ trợ toàn diện dấu tiếng Việt chuẩn từng chi tiết: Plus Jakarta Sans & Inter */}
-        <link
-          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="vi" className={beVietnamPro.variable}>
       <body className="min-h-screen selection:bg-vermilion selection:text-paper font-sans">
         {children}
       </body>

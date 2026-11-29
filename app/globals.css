@@ -27,13 +27,16 @@
   --color-warning: #B8860B;
   --color-info: #4A6FA5;
 
-  /* Font chuyên biệt cao cấp 100% cho Tiếng Việt: Plus Jakarta Sans & Inter - chuẩn sắc nét mọi dấu câu, không lệch dấu */
-  --font-sans: "Plus Jakarta Sans", "Inter", "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-serif: "Plus Jakarta Sans", "Inter", "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Be Vietnam Pro — font thiết kế riêng cho tiếng Việt, load qua next/font/google (self-hosted)
+     --font-sans được inject bởi next/font qua className trên <html> dưới dạng CSS custom property
+     Fallback phòng khi next/font chưa load xong */
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 html {
-  font-feature-settings: 'kern' 1, 'liga' 1;
+  /* calt: contextual alternates — quan trọng để glyph dấu tiếng Việt kết hợp đúng */
+  font-feature-settings: 'kern' 1, 'liga' 1, 'calt' 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -42,12 +45,14 @@ html {
 }
 
 body {
-  font-family: var(--font-sans);
+  /* Dùng biến --font-sans được inject bởi next/font/google trên thẻ <html> */
+  font-family: var(--font-sans), "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
   background-color: var(--color-paper);
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  font-feature-settings: 'kern' 1, 'liga' 1, 'calt' 1;
 }
 
 .font-serif-jp {
