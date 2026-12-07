@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
-import { isSupabaseConfigured } from '@/lib/auth/session';
+import { getAdminSession, isSupabaseConfigured } from '@/lib/auth/session';
+import { getLocalChatHistory } from '@/lib/chat-local';
 
 export async function GET(req: Request) {
   try {
@@ -12,9 +13,16 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: 'Thiếu định danh token hoặc room_id' }, { status: 400 });
     }
 
-    // Chế độ local chưa kết nối Supabase -> trả về ngay lập tức, không hang timeout
+    // Nếu query theo room_id trực tiếp thì yêu cầu phiên admin
+    if (roomId && !token) {
+      const admin = await getAdminSession();
+      if (!admin) {
+        return NextResponse.json({ error: 'Không có quyền truy cập' }, { status: 401 });
+      }
+    }
+
     if (!isSupabaseConfigured()) {
-      return NextResponse.json({ room_id: null, messages: [] });
+      return NextResponse.json(getLocalChatHistory({ token, roomId }));
     }
 
     let targetRoomId = roomId;

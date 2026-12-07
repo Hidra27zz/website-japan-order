@@ -98,7 +98,7 @@ export default async function AdminOrderDetailPage({
                         rel="noopener noreferrer"
                         className="text-xs text-info hover:underline block font-mono"
                       >
-                        🔗 Mở link nguồn sản phẩm ↗
+                        Mở link nguồn sản phẩm ↗
                       </a>
                     )}
                     {item.note && (

@@ -38,7 +38,7 @@ export function SettingsForm({ initialSettings }: { initialSettings: SiteSetting
 
       {errorMsg && (
         <div className="p-4 bg-rose-50 border border-rose-300 text-rose-800 text-xs font-medium flex items-center gap-2">
-          <span>⚠️</span>
+          <span>!</span>
           <span>{errorMsg}</span>
         </div>
       )}

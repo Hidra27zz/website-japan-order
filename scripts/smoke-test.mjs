@@ -230,6 +230,20 @@ assert(
     !profileManagerContent.includes('bg-blue-')
 );
 
+// 19. Kiểm tra Chatbot Admin nhận tin nhắn từ khách (cả chưa đăng nhập & đã đăng nhập)
+const adminChatContent = fs.readFileSync(
+  path.join(process.cwd(), 'app', 'admin', '(protected)', 'chat', 'page.tsx'),
+  'utf-8'
+);
+assert(
+  'SMOKE-19',
+  'Chatbot Admin kết nối API thực (/api/chat/rooms & /api/chat/history) nhận tin từ khách',
+  fs.existsSync(path.join(process.cwd(), 'app', 'api', 'chat', 'rooms', 'route.ts')) &&
+    fs.existsSync(path.join(process.cwd(), 'lib', 'chat-local.ts')) &&
+    adminChatContent.includes('/api/chat/rooms') &&
+    adminChatContent.includes('/api/chat/history')
+);
+
 console.log('\n====================================================');
 console.log(`📊 KẾT QUẢ SMOKE TEST: ${passed}/${total} PASS (${Math.round((passed / total) * 100)}%)`);
 console.log('====================================================\n');

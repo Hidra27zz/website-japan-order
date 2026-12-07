@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
-import { isSupabaseConfigured } from '@/lib/auth/session';
+import { getAdminSession, getCustomerSession, isSupabaseConfigured } from '@/lib/auth/session';
+import { appendLocalChatMessage } from '@/lib/chat-local';
 import { z } from 'zod';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { notifyTelegram } from '@/lib/telegram';
@@ -24,59 +25,126 @@ export async function POST(req: Request) {
 
     const { guest_token, room_id, content, sender_type, sender_name } = parsed.data;
 
+    if (sender_type === 'admin') {
+      const admin = await getAdminSession();
+      if (!admin) {
+        return NextResponse.json({ error: 'Không có quyền gửi tin nhắn quản trị' }, { status: 401 });
+      }
+    }
+
+    let resolvedSenderName = sender_name?.trim();
     if (sender_type === 'guest') {
       const limiterKey = guest_token || 'anon_guest';
-      const { allowed } = checkRateLimit(limiterKey, 15, 60 * 1000);
+      const { allowed } = checkRateLimit(limiterKey, 20, 60 * 1000);
       if (!allowed) {
         return NextResponse.json(
           { error: 'Bạn đang gửi tin nhắn quá nhanh. Vui lòng thử lại sau giây lát.' },
           { status: 429 }
         );
       }
-    }
 
-    const fallbackRoomId = room_id || guest_token || crypto.randomUUID();
-    const fallbackMessage = {
-      id: crypto.randomUUID(),
-      room_id: fallbackRoomId,
-      sender_type,
-      sender_name,
-      content,
-      is_read: false,
-      created_at: new Date().toISOString(),
-    };
+      // Hỗ trợ cả khách chưa đăng nhập lẫn khách đã đăng nhập
+      if (!resolvedSenderName) {
+        const customer = await getCustomerSession();
+        if (customer) {
+          resolvedSenderName = customer.phone
+            ? `${customer.name} (${customer.phone})`
+            : customer.name;
+        } else if (guest_token) {
+          resolvedSenderName = `Khách (#${guest_token.slice(0, 6)})`;
+        } else {
+          resolvedSenderName = 'Khách vãng lai';
+        }
+      }
+    }
 
     if (!isSupabaseConfigured()) {
-      return NextResponse.json({ room_id: fallbackRoomId, message: fallbackMessage });
+      const result = appendLocalChatMessage({
+        guest_token,
+        room_id,
+        sender_type,
+        sender_name: resolvedSenderName,
+        content,
+      });
+      return NextResponse.json(result);
     }
 
+    const now = new Date().toISOString();
     let targetRoomId = room_id;
 
     if (!targetRoomId && guest_token) {
       const { data: existingRoom } = await supabaseAdmin
         .from('chat_rooms')
-        .select('id')
+        .select('id, unread_for_admin, unread_for_guest')
         .eq('guest_token', guest_token)
         .maybeSingle();
 
       if (existingRoom) {
         targetRoomId = existingRoom.id;
+        await supabaseAdmin
+          .from('chat_rooms')
+          .update({
+            last_message_at: now,
+            is_archived: false,
+            ...(sender_type === 'guest'
+              ? {
+                  unread_for_admin: (existingRoom.unread_for_admin || 0) + 1,
+                  ...(resolvedSenderName ? { guest_name: resolvedSenderName } : {}),
+                }
+              : {
+                  unread_for_guest: (existingRoom.unread_for_guest || 0) + 1,
+                  unread_for_admin: 0,
+                }),
+          })
+          .eq('id', existingRoom.id);
       } else {
-        const { data: newRoom, error: roomErr } = await supabaseAdmin
+        const { data: newRoom } = await supabaseAdmin
           .from('chat_rooms')
           .insert({
             guest_token,
-            guest_name: sender_name || 'Khách vãng lai',
+            guest_name: resolvedSenderName || 'Khách vãng lai',
+            last_message_at: now,
+            unread_for_admin: sender_type === 'guest' ? 1 : 0,
+            unread_for_guest: sender_type === 'admin' ? 1 : 0,
           })
           .select('id')
           .single();
 
-        targetRoomId = roomErr || !newRoom ? crypto.randomUUID() : newRoom.id;
+        targetRoomId = newRoom?.id;
+      }
+    } else if (targetRoomId) {
+      const { data: roomRow } = await supabaseAdmin
+        .from('chat_rooms')
+        .select('id, unread_for_admin, unread_for_guest')
+        .eq('id', targetRoomId)
+        .maybeSingle();
+
+      if (roomRow) {
+        await supabaseAdmin
+          .from('chat_rooms')
+          .update({
+            last_message_at: now,
+            is_archived: false,
+            ...(sender_type === 'guest'
+              ? { unread_for_admin: (roomRow.unread_for_admin || 0) + 1 }
+              : {
+                  unread_for_guest: (roomRow.unread_for_guest || 0) + 1,
+                  unread_for_admin: 0,
+                }),
+          })
+          .eq('id', targetRoomId);
       }
     }
 
     if (!targetRoomId) {
-      targetRoomId = crypto.randomUUID();
+      const localFallback = appendLocalChatMessage({
+        guest_token,
+        room_id,
+        sender_type,
+        sender_name: resolvedSenderName,
+        content,
+      });
+      return NextResponse.json(localFallback);
     }
 
     const { data: message, error: msgErr } = await supabaseAdmin
@@ -84,26 +152,29 @@ export async function POST(req: Request) {
       .insert({
         room_id: targetRoomId,
         sender_type,
-        sender_name,
+        sender_name: resolvedSenderName,
         content,
       })
       .select()
       .single();
 
     if (sender_type === 'guest') {
-      const guestLabel = sender_name || (guest_token ? `Khách (#${guest_token.slice(0, 6)})` : 'Khách web');
       notifyTelegram(
-        `💬 <b>Tin nhắn chat mới</b>\n` +
-        `👤 <b>Người gửi:</b> ${guestLabel}\n` +
-        `💬 <b>Nội dung:</b> ${content}`
+        `<b>Tin nhắn chat mới</b>\n` +
+        `<b>Người gửi:</b> ${resolvedSenderName || 'Khách web'}\n` +
+        `<b>Nội dung:</b> ${content}`
       ).catch(() => {});
     }
 
     if (msgErr || !message) {
-      return NextResponse.json({
+      const localFallback = appendLocalChatMessage({
+        guest_token,
         room_id: targetRoomId,
-        message: { ...fallbackMessage, room_id: targetRoomId },
+        sender_type,
+        sender_name: resolvedSenderName,
+        content,
       });
+      return NextResponse.json(localFallback);
     }
 
     return NextResponse.json({ room_id: targetRoomId, message });

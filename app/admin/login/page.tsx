@@ -33,7 +33,7 @@ export default function AdminLoginPage() {
     <div className="min-h-screen flex items-center justify-center p-6 bg-paper">
       <div className="w-full max-w-md bg-paper border border-stone-200 p-8 md:p-10 shadow-xs space-y-6">
         <div className="bg-vermilion/10 border border-vermilion/30 p-2.5 text-center text-xs text-vermilion font-medium">
-          🔒 CỔNG QUẢN TRỊ VIÊN (ADMIN PORTAL)
+          CỔNG QUẢN TRỊ VIÊN (ADMIN PORTAL)
         </div>
 
         <div className="text-center space-y-3">
