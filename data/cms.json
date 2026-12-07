@@ -229,7 +229,7 @@
       "id": "menu-5",
       "location": "header",
       "label": "Tra cứu",
-      "url": "/tra-cuu",
+      "url": "/tra-cuu-don",
       "target": "_self",
       "display_order": 5,
       "is_active": true,

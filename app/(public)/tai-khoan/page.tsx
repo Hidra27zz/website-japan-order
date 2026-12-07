@@ -15,10 +15,11 @@ export default async function CustomerAccountPage() {
     redirect('/dang-nhap?redirect=/tai-khoan');
   }
 
-  const orders = await getOrdersByCustomer(session.phone, session.email);
+  // BUG-SEC-001 FIX: Truyền đúng session.id để lọc đơn của chính user đang đăng nhập
+  const orders = await getOrdersByCustomer(session.id);
 
   return (
-    <div className="max-w-[1000px] mx-auto px-6 md:px-10 py-10 md:py-16">
+    <div className="max-w-[1000px] mx-auto px-5 sm:px-6 md:px-10 py-10 md:py-16">
       <CustomerProfileManager session={session} orders={orders} />
     </div>
   );

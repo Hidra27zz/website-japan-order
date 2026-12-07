@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
+import { isSupabaseConfigured } from '@/lib/auth/session';
 
 export async function GET(req: Request) {
   try {
@@ -9,6 +10,11 @@ export async function GET(req: Request) {
 
     if (!token && !roomId) {
       return NextResponse.json({ error: 'Thiếu định danh token hoặc room_id' }, { status: 400 });
+    }
+
+    // Chế độ local chưa kết nối Supabase -> trả về ngay lập tức, không hang timeout
+    if (!isSupabaseConfigured()) {
+      return NextResponse.json({ room_id: null, messages: [] });
     }
 
     let targetRoomId = roomId;
@@ -40,7 +46,7 @@ export async function GET(req: Request) {
       room_id: targetRoomId,
       messages: messages || [],
     });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+  } catch {
+    return NextResponse.json({ room_id: null, messages: [] });
   }
 }

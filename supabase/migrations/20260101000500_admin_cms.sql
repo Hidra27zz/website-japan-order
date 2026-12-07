@@ -275,6 +275,6 @@ VALUES
   ('header', 'Sản phẩm', '/san-pham', '_self', 2, true),
   ('header', 'Đợt order', '/dot-order', '_self', 3, true),
   ('header', 'Đặt hàng ngoài', '/dat-hang', '_self', 4, true),
-  ('header', 'Tra cứu', '/tra-cuu', '_self', 5, true),
+  ('header', 'Tra cứu', '/tra-cuu-don', '_self', 5, true),
   ('header', 'Hỏi đáp', '/faq', '_self', 6, true)
 ON CONFLICT DO NOTHING;

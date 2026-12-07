@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
+import { isSupabaseConfigured } from '@/lib/auth/session';
 
 export async function POST(req: Request) {
   try {
@@ -9,12 +10,14 @@ export async function POST(req: Request) {
     const email = formData.get('email') as string;
     const content = formData.get('content') as string;
 
-    await supabaseAdmin.from('contact_messages').insert({
-      name,
-      phone,
-      email,
-      content,
-    });
+    if (isSupabaseConfigured()) {
+      await supabaseAdmin.from('contact_messages').insert({
+        name,
+        phone,
+        email,
+        content,
+      });
+    }
 
     return NextResponse.redirect(new URL('/lien-he?success=true', req.url));
   } catch {

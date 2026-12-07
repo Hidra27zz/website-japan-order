@@ -2,14 +2,22 @@
 
 import { revalidatePath } from 'next/cache';
 import { supabaseAdmin } from '@/lib/supabase/admin';
+import { getCustomerSession, isSupabaseConfigured } from '@/lib/auth/session';
+import {
+  SEED_DEMO_ORDERS,
+  readLocalUserOrders,
+  appendLocalUserOrder,
+} from '@/lib/orders-local';
 import { orderFormSchema, contactSchema } from '@/lib/validators';
 import { notifyTelegram } from '@/lib/telegram';
 import { formatVND } from '@/lib/utils';
 import { checkRateLimit } from '@/lib/rate-limit';
+import type { Order } from '@/types';
 
 export async function createPublicOrder(formData: unknown) {
   try {
     const parsed = orderFormSchema.parse(formData);
+    const session = await getCustomerSession();
 
     // Rate limit: tối đa 5 đơn / 5 phút trên 1 SĐT để chống spam bot
     const { allowed } = checkRateLimit(`order_${parsed.customer_phone}`, 5, 5 * 60 * 1000);
@@ -22,6 +30,39 @@ export async function createPublicOrder(formData: unknown) {
       0
     );
     const total = subtotal + parsed.shipping_fee;
+
+    // Chế độ local khi chưa cấu hình Supabase -> lưu vào data/orders.json gắn đúng auth_user_id
+    if (!isSupabaseConfigured()) {
+      const existingCount = readLocalUserOrders().length + 10;
+      const now = new Date().toISOString();
+      const code = `DH2026-${String(existingCount + 1).padStart(4, '0')}`;
+      const localOrder: Order = {
+        id: `ord-${crypto.randomUUID().slice(0, 8)}`,
+        code,
+        customer_id: session?.id || null,
+        auth_user_id: session?.id || null,
+        customer_email: session?.email || null,
+        batch_id: parsed.batch_id || null,
+        customer_name: parsed.customer_name,
+        customer_phone: parsed.customer_phone,
+        customer_zalo: parsed.customer_zalo || parsed.customer_phone,
+        items: parsed.items,
+        subtotal,
+        shipping_fee: parsed.shipping_fee,
+        total,
+        deposit: 0,
+        status: 'new',
+        admin_note: parsed.admin_note || null,
+        source: 'web',
+        created_at: now,
+        updated_at: now,
+      };
+
+      appendLocalUserOrder(localOrder);
+      revalidatePath('/tai-khoan');
+      revalidatePath('/admin/don-hang');
+      return { ok: true, order: localOrder };
+    }
 
     // 1. Thêm hoặc cập nhật khách hàng nếu có SĐT
     let customerId: string | null = null;
@@ -42,6 +83,7 @@ export async function createPublicOrder(formData: unknown) {
             phone: parsed.customer_phone,
             zalo: parsed.customer_zalo || parsed.customer_phone,
             address: parsed.address,
+            ...(session?.id ? { auth_user_id: session.id } : {}),
           })
           .select('id')
           .single();
@@ -52,11 +94,13 @@ export async function createPublicOrder(formData: unknown) {
       }
     }
 
-    // 2. Tạo đơn hàng
+    // 2. Tạo đơn hàng (gắn auth_user_id để đảm bảo RLS & tách biệt dữ liệu theo tài khoản)
     const { data: order, error } = await supabaseAdmin
       .from('orders')
       .insert({
         customer_id: customerId,
+        auth_user_id: session?.id || null,
+        customer_email: session?.email || null,
         batch_id: parsed.batch_id || null,
         customer_name: parsed.customer_name,
         customer_phone: parsed.customer_phone,
@@ -106,6 +150,7 @@ export async function createPublicOrder(formData: unknown) {
       `💰 <b>Tổng tiền:</b> <b>${formatVND(total)}</b>`
     ).catch(() => {});
 
+    revalidatePath('/tai-khoan');
     revalidatePath('/admin/don-hang');
     return { ok: true, order };
   } catch (err: unknown) {
@@ -117,6 +162,11 @@ export async function createPublicOrder(formData: unknown) {
 export async function submitContact(formData: unknown) {
   try {
     const parsed = contactSchema.parse(formData);
+
+    if (!isSupabaseConfigured()) {
+      return { ok: true };
+    }
+
     const { error } = await supabaseAdmin
       .from('contact_messages')
       .insert(parsed);
@@ -144,6 +194,19 @@ export async function lookupOrderAction(code: string, phone: string) {
 
     if (!trimmedCode || !trimmedPhone) {
       return { ok: false, error: 'Vui lòng nhập cả mã đơn và số điện thoại.' };
+    }
+
+    if (!isSupabaseConfigured()) {
+      const allOrders = [...readLocalUserOrders(), ...SEED_DEMO_ORDERS];
+      const matched = allOrders.find(
+        (o) =>
+          o.code.toUpperCase() === trimmedCode &&
+          o.customer_phone === trimmedPhone
+      );
+      if (!matched) {
+        return { ok: false, error: 'Không tìm thấy đơn hàng phù hợp với thông tin đã nhập.' };
+      }
+      return { ok: true, order: matched };
     }
 
     const { data: order, error } = await supabaseAdmin

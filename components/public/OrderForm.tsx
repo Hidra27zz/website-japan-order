@@ -226,14 +226,14 @@ export function OrderForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+    <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
       <div className="lg:col-span-7 space-y-6">
         <h3 className="font-serif-jp text-2xl text-ink font-medium pb-3 border-b border-stone-200">
           Thông Tin Người Đặt
         </h3>
 
         {errorMessage && (
-          <div className="p-4 bg-rose-50 border border-rose-200 text-rose-800 text-xs">
+          <div className="p-4 border-l-2 border-vermilion bg-vermilion-bg/40 text-vermilion text-xs">
             {errorMessage}
           </div>
         )}
@@ -508,9 +508,9 @@ export function OrderForm({
                       href={item.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[11px] text-info hover:underline block truncate max-w-xs"
+                      className="text-[11px] text-ink-mute hover:text-vermilion underline block truncate max-w-xs"
                     >
-                      🔗 {item.link}
+                      {item.link}
                     </a>
                   )}
 
@@ -579,9 +579,9 @@ export function OrderForm({
           </div>
 
           {hasZeroPriceItems && (
-            <div className="p-3 bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-1">
-              <p className="font-semibold">⚠️ Có sản phẩm chờ báo giá</p>
-              <p className="leading-relaxed">
+            <div className="p-3 bg-paper-warm border-l-2 border-vermilion text-ink text-xs space-y-1">
+              <p className="font-semibold text-vermilion">Có sản phẩm chờ báo giá</p>
+              <p className="leading-relaxed text-ink-soft">
                 Đơn hàng có món tự điền chưa có giá. Shop sẽ kiểm tra giá tại Nhật và nhắn tin báo giá cụ thể cho bạn qua Zalo trước khi xác nhận tiền cọc.
               </p>
             </div>

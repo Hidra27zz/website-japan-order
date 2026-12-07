@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
+import { isSupabaseConfigured } from '@/lib/auth/session';
 import { z } from 'zod';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { notifyTelegram } from '@/lib/telegram';
@@ -23,7 +24,6 @@ export async function POST(req: Request) {
 
     const { guest_token, room_id, content, sender_type, sender_name } = parsed.data;
 
-    // Rate limit: 15 messages/minute per guest_token or IP
     if (sender_type === 'guest') {
       const limiterKey = guest_token || 'anon_guest';
       const { allowed } = checkRateLimit(limiterKey, 15, 60 * 1000);
@@ -33,6 +33,21 @@ export async function POST(req: Request) {
           { status: 429 }
         );
       }
+    }
+
+    const fallbackRoomId = room_id || guest_token || crypto.randomUUID();
+    const fallbackMessage = {
+      id: crypto.randomUUID(),
+      room_id: fallbackRoomId,
+      sender_type,
+      sender_name,
+      content,
+      is_read: false,
+      created_at: new Date().toISOString(),
+    };
+
+    if (!isSupabaseConfigured()) {
+      return NextResponse.json({ room_id: fallbackRoomId, message: fallbackMessage });
     }
 
     let targetRoomId = room_id;
@@ -56,11 +71,7 @@ export async function POST(req: Request) {
           .select('id')
           .single();
 
-        if (roomErr) {
-          targetRoomId = crypto.randomUUID();
-        } else {
-          targetRoomId = newRoom.id;
-        }
+        targetRoomId = roomErr || !newRoom ? crypto.randomUUID() : newRoom.id;
       }
     }
 
@@ -68,7 +79,6 @@ export async function POST(req: Request) {
       targetRoomId = crypto.randomUUID();
     }
 
-    // Insert tin nhắn vào bảng messages
     const { data: message, error: msgErr } = await supabaseAdmin
       .from('messages')
       .insert({
@@ -80,7 +90,6 @@ export async function POST(req: Request) {
       .select()
       .single();
 
-    // Thông báo Telegram nếu là khách nhắn
     if (sender_type === 'guest') {
       const guestLabel = sender_name || (guest_token ? `Khách (#${guest_token.slice(0, 6)})` : 'Khách web');
       notifyTelegram(
@@ -90,17 +99,10 @@ export async function POST(req: Request) {
       ).catch(() => {});
     }
 
-    if (msgErr) {
+    if (msgErr || !message) {
       return NextResponse.json({
         room_id: targetRoomId,
-        message: {
-          id: crypto.randomUUID(),
-          room_id: targetRoomId,
-          sender_type,
-          content,
-          is_read: false,
-          created_at: new Date().toISOString(),
-        },
+        message: { ...fallbackMessage, room_id: targetRoomId },
       });
     }
 

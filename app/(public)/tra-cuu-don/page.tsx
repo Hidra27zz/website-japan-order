@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import { SectionHeading } from '@/components/public/SectionHeading';
 import { lookupOrderAction } from '@/lib/actions/orders';
 import { formatVND, formatDate } from '@/lib/utils';
-import { ORDER_STATUS_LABELS } from '@/lib/constants';
 
 interface OrderTrackingResult {
   id: string;
@@ -29,6 +28,17 @@ interface OrderTrackingResult {
   carrier?: string | null;
 }
 
+const STATUS_DOT_MAP: Record<string, { label: string; dotClass: string; textClass: string }> = {
+  new: { label: 'Mới nhận', dotClass: 'bg-stone-400', textClass: 'text-stone-500' },
+  confirmed: { label: 'Đã xác nhận', dotClass: 'bg-ink', textClass: 'text-ink' },
+  deposited: { label: 'Đã cọc', dotClass: 'bg-ink', textClass: 'text-ink' },
+  ordered: { label: 'Đã mua tại Nhật', dotClass: 'bg-vermilion', textClass: 'text-vermilion' },
+  shipping: { label: 'Đang bay về VN', dotClass: 'bg-vermilion', textClass: 'text-vermilion' },
+  arrived: { label: 'Đã về kho', dotClass: 'bg-ink', textClass: 'text-ink' },
+  done: { label: 'Hoàn tất', dotClass: 'bg-ink', textClass: 'text-ink' },
+  cancelled: { label: 'Đã huỷ', dotClass: 'bg-stone-300', textClass: 'text-stone-400 line-through' },
+};
+
 export default function OrderTrackingPage() {
   const [code, setCode] = useState('');
   const [phone, setPhone] = useState('');
@@ -42,25 +52,30 @@ export default function OrderTrackingPage() {
     setErrorMsg('');
     setOrder(null);
 
-    const res = await lookupOrderAction(code, phone);
-    setIsLoading(false);
-
-    if (res.ok && res.order) {
-      setOrder(res.order as OrderTrackingResult);
-    } else {
-      setErrorMsg(res.error || 'Không tìm thấy đơn hàng tương ứng.');
+    try {
+      const res = await lookupOrderAction(code, phone);
+      if (res.ok && res.order) {
+        setOrder(res.order as OrderTrackingResult);
+      } else {
+        setErrorMsg(res.error || 'Không tìm thấy đơn hàng tương ứng.');
+      }
+    } catch {
+      setErrorMsg('Không thể tra cứu lúc này. Vui lòng thử lại.');
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const statusMeta = order
-    ? ORDER_STATUS_LABELS[order.status] || {
+    ? STATUS_DOT_MAP[order.status] || {
         label: order.status,
-        color: 'bg-stone-100 text-stone-800',
+        dotClass: 'bg-stone-400',
+        textClass: 'text-stone-500',
       }
     : null;
 
   return (
-    <div className="max-w-[900px] mx-auto px-6 md:px-10 py-12 md:py-16">
+    <div className="max-w-[900px] mx-auto px-5 sm:px-6 md:px-10 py-10 md:py-16">
       <SectionHeading
         number="02"
         label="ORDER TRACKING"
@@ -69,7 +84,7 @@ export default function OrderTrackingPage() {
       />
 
       {/* Form tra cứu */}
-      <div className="bg-paper border border-stone-200 p-8 shadow-xs mb-10">
+      <div className="bg-paper border border-stone-200 p-5 sm:p-8 mb-10">
         <form onSubmit={handleLookup} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -102,7 +117,7 @@ export default function OrderTrackingPage() {
           </div>
 
           {errorMsg && (
-            <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs">
+            <div className="p-3 border-l-2 border-vermilion bg-vermilion-bg/40 text-vermilion text-xs">
               {errorMsg}
             </div>
           )}
@@ -111,7 +126,7 @@ export default function OrderTrackingPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="px-6 py-3 bg-ink text-paper text-xs uppercase tracking-widest font-medium hover:bg-vermilion disabled:opacity-50 transition-colors"
+              className="w-full sm:w-auto px-6 py-3 bg-ink text-paper text-xs uppercase tracking-widest font-medium hover:bg-vermilion disabled:opacity-50 transition-colors"
             >
               {isLoading ? 'Đang kiểm tra...' : 'Tra cứu trạng thái →'}
             </button>
@@ -121,42 +136,43 @@ export default function OrderTrackingPage() {
 
       {/* Kết quả tra cứu */}
       {order && statusMeta && (
-        <div className="bg-paper-warm border border-stone-200 p-8 space-y-6">
+        <div className="bg-paper-warm border border-stone-200 p-5 sm:p-8 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-stone-300">
             <div>
               <span className="text-[11px] text-ink-mute uppercase tracking-widest">
                 KẾT QUẢ ĐƠN HÀNG
               </span>
-              <h3 className="font-mono text-2xl font-bold text-ink">
+              <h3 className="font-serif-jp text-2xl font-semibold text-ink tabular-nums">
                 {order.code}
               </h3>
             </div>
-            <div className="text-right">
-              <span
-                className={`inline-block px-3 py-1 text-xs uppercase tracking-widest font-bold ${statusMeta.color}`}
-              >
-                {statusMeta.label}
-              </span>
-              <p className="text-[11px] text-ink-mute mt-1">
+            <div className="text-left sm:text-right space-y-1">
+              <div className="flex items-center sm:justify-end gap-2">
+                <span className={`w-1.5 h-1.5 rounded-full ${statusMeta.dotClass}`} />
+                <span className={`text-xs uppercase tracking-widest font-medium ${statusMeta.textClass}`}>
+                  {statusMeta.label}
+                </span>
+              </div>
+              <p className="text-[11px] text-ink-mute">
                 Ngày đặt: {formatDate(order.created_at)}
               </p>
             </div>
           </div>
 
           {/* Timeline trạng thái đơn */}
-          <div className="py-4">
+          <div className="py-2">
             <p className="label-caps text-ink mb-4">LỘ TRÌNH ĐƠN HÀNG</p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
-              <div className={`p-3 border ${['new', 'confirmed', 'deposited', 'ordered', 'shipping', 'arrived', 'done'].includes(order.status) ? 'border-ink bg-paper font-semibold' : 'border-stone-200 text-ink-mute'}`}>
+              <div className={`p-3 border ${['new', 'confirmed', 'deposited', 'ordered', 'shipping', 'arrived', 'done'].includes(order.status) ? 'border-ink bg-paper font-semibold text-ink' : 'border-stone-200 text-ink-mute'}`}>
                 1. Đã tiếp nhận
               </div>
-              <div className={`p-3 border ${['deposited', 'ordered', 'shipping', 'arrived', 'done'].includes(order.status) ? 'border-ink bg-paper font-semibold' : 'border-stone-200 text-ink-mute'}`}>
+              <div className={`p-3 border ${['deposited', 'ordered', 'shipping', 'arrived', 'done'].includes(order.status) ? 'border-ink bg-paper font-semibold text-ink' : 'border-stone-200 text-ink-mute'}`}>
                 2. Đã nhận cọc
               </div>
-              <div className={`p-3 border ${['ordered', 'shipping', 'arrived', 'done'].includes(order.status) ? 'border-ink bg-paper font-semibold' : 'border-stone-200 text-ink-mute'}`}>
+              <div className={`p-3 border ${['ordered', 'shipping', 'arrived', 'done'].includes(order.status) ? 'border-ink bg-paper font-semibold text-ink' : 'border-stone-200 text-ink-mute'}`}>
                 3. Đã mua tại Nhật
               </div>
-              <div className={`p-3 border ${['shipping', 'arrived', 'done'].includes(order.status) ? 'border-ink bg-paper font-semibold' : 'border-stone-200 text-ink-mute'}`}>
+              <div className={`p-3 border ${['shipping', 'arrived', 'done'].includes(order.status) ? 'border-ink bg-paper font-semibold text-ink' : 'border-stone-200 text-ink-mute'}`}>
                 4. Bay về VN & Giao
               </div>
             </div>
@@ -168,14 +184,14 @@ export default function OrderTrackingPage() {
             <div className="divide-y divide-stone-200 bg-paper border border-stone-200">
               {order.items?.map((it, idx) => (
                 <div key={idx} className="p-3.5 flex justify-between items-start text-xs gap-4">
-                  <div className="space-y-0.5">
-                    <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span>
-                        <strong>{it.qty}x</strong> {it.name}
+                        <strong>{it.qty}×</strong> {it.name}
                       </span>
                       {it.is_custom && (
-                        <span className="text-[9px] uppercase font-mono px-1 py-0.2 bg-vermilion/10 text-vermilion border border-vermilion/30 font-semibold">
-                          Order riêng
+                        <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 border border-stone-200 text-ink-mute">
+                          Theo link riêng
                         </span>
                       )}
                     </div>
@@ -184,9 +200,9 @@ export default function OrderTrackingPage() {
                         href={it.link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[11px] text-info hover:underline block truncate max-w-xs"
+                        className="text-[11px] text-ink-mute hover:text-vermilion underline block truncate max-w-xs"
                       >
-                        🔗 Link tham khảo
+                        Link tham khảo ↗
                       </a>
                     )}
                     {it.note && (
@@ -195,7 +211,7 @@ export default function OrderTrackingPage() {
                       </p>
                     )}
                   </div>
-                  <span className="font-serif-jp whitespace-nowrap">
+                  <span className="font-serif-jp whitespace-nowrap tabular-nums">
                     {it.price_vnd > 0 ? (
                       formatVND(it.price_vnd * it.qty)
                     ) : (
@@ -213,22 +229,22 @@ export default function OrderTrackingPage() {
           <div className="bg-paper p-4 border border-stone-200 text-xs space-y-2">
             <div className="flex justify-between text-ink-soft">
               <span>Tổng tiền hàng:</span>
-              <span className="font-serif-jp font-medium">{formatVND(order.total)}</span>
+              <span className="font-serif-jp font-medium tabular-nums">{formatVND(order.total)}</span>
             </div>
             <div className="flex justify-between text-ink-soft">
               <span>Đã thanh toán / cọc:</span>
-              <span className="font-serif-jp font-medium text-success">{formatVND(order.deposit)}</span>
+              <span className="font-serif-jp font-medium text-ink tabular-nums">{formatVND(order.deposit)}</span>
             </div>
             <div className="flex justify-between font-bold text-sm text-ink pt-2 border-t border-stone-200">
               <span>Còn lại cần thanh toán khi nhận hàng:</span>
-              <span className="font-serif-jp text-vermilion">
+              <span className="font-serif-jp text-vermilion tabular-nums">
                 {formatVND(Math.max(0, order.total - order.deposit))}
               </span>
             </div>
           </div>
 
           {order.tracking_code && (
-            <div className="p-4 bg-paper border border-stone-200 text-xs flex items-center justify-between">
+            <div className="p-4 bg-paper border border-stone-200 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <span className="text-ink-mute uppercase tracking-widest text-[10px]">
                   VẬN CHUYỂN NỘI ĐỊA ({order.carrier || 'Bưu cục'}):

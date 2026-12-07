@@ -101,12 +101,20 @@ export default async function HomePage() {
     button_link: '/dat-hang',
   };
 
+  const gridColsMap: Record<number, string> = {
+    1: 'md:grid-cols-1',
+    2: 'md:grid-cols-2',
+    3: 'md:grid-cols-3',
+    4: 'md:grid-cols-4',
+  };
+  const commitmentsColsClass = gridColsMap[Math.min(commitments.items?.length || 3, 4)] || 'md:grid-cols-3';
+
   return (
-    <div className="space-y-28 md:space-y-36">
+    <div className="space-y-20 md:space-y-32">
       {/* 01. HERO SECTION */}
-      <section className="relative pt-12 md:pt-20 pb-16 md:pb-24 border-b border-stone-200">
-        <div className="max-w-[1200px] mx-auto px-6 md:px-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <section className="relative pt-10 md:pt-20 pb-14 md:pb-24 border-b border-stone-200">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-6 md:px-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             {/* Left Content */}
             <div className="lg:col-span-7 space-y-6">
               <div className="flex items-center gap-4">
@@ -115,7 +123,7 @@ export default async function HomePage() {
                 <span className="label-caps text-ink-mute">{hero.badge}</span>
               </div>
 
-              <h1 className="text-4xl sm:text-5xl md:text-6xl text-ink font-semibold leading-[1.15] tracking-tight">
+              <h1 className="text-3xl sm:text-5xl md:text-6xl text-ink font-semibold leading-[1.15] tracking-tight">
                 {hero.headline}
               </h1>
 
@@ -277,7 +285,7 @@ export default async function HomePage() {
             centered
           />
 
-          <div className={`grid grid-cols-1 md:grid-cols-${Math.min(commitments.items?.length || 3, 4)} gap-8 pt-4`}>
+          <div className={`grid grid-cols-1 ${commitmentsColsClass} gap-6 md:gap-8 pt-4`}>
             {commitments.items?.map((item, idx) => (
               <div key={idx} className="p-8 border border-stone-200 bg-paper space-y-3">
                 <span className="text-2xl text-vermilion font-bold">

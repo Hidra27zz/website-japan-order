@@ -1,13 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { HankoStamp } from '@/components/public/HankoStamp';
 import { customerSignInAction, customerSignUpAction } from '@/lib/actions/auth';
 
 export function CustomerAuthForm({ redirectTo }: { redirectTo: string }) {
-  const router = useRouter();
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -23,38 +21,40 @@ export function CustomerAuthForm({ redirectTo }: { redirectTo: string }) {
     setIsLoading(true);
     setErrorMsg('');
 
-    const res =
-      mode === 'login'
-        ? await customerSignInAction(email, password)
-        : await customerSignUpAction({ name, phone, email, password, address });
+    try {
+      const res =
+        mode === 'login'
+          ? await customerSignInAction(email, password)
+          : await customerSignUpAction({ name, phone, email, password, address });
 
-    setIsLoading(false);
+      if (res.ok) {
+        // Điều hướng toàn trang để middleware và Header đọc ngay cookie phiên mới, tránh lỗi RSC fetch abort
+        window.location.assign(redirectTo || '/tai-khoan');
+        return;
+      }
 
-    if (res.ok) {
-      router.push(redirectTo);
-      router.refresh();
-    } else {
       setErrorMsg(res.error || 'Có lỗi xảy ra, vui lòng thử lại.');
+    } catch {
+      setErrorMsg('Kết nối không ổn định. Vui lòng thử lại.');
+    } finally {
+      setIsLoading(false);
     }
   };
 
   return (
-    <div className="max-w-md w-full mx-auto bg-paper border border-stone-200 p-8 md:p-10 space-y-6">
+    <div className="max-w-md w-full mx-auto bg-paper border border-stone-200 p-6 sm:p-8 md:p-10 space-y-6">
       {/* Thông báo nếu chuyển hướng từ trang đặt hàng */}
       {redirectTo.includes('/dat-hang') && (
-        <div className="p-3.5 bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5">
-          <span className="font-bold text-base leading-none">ℹ️</span>
-          <div>
-            <p className="font-semibold">Vui lòng đăng nhập để gửi đơn hàng</p>
-            <p className="text-[11px] mt-0.5 leading-relaxed">
-              Bạn có thể xem sản phẩm thoải mái. Để gửi đơn và nhận thông báo tiến độ, vui lòng đăng nhập hoặc tạo tài khoản nhanh bên dưới.
-            </p>
-          </div>
+        <div className="p-3.5 bg-paper-warm border-l-2 border-vermilion text-ink text-xs space-y-1">
+          <p className="font-semibold">Vui lòng đăng nhập để gửi đơn hàng</p>
+          <p className="text-[11px] text-ink-mute leading-relaxed">
+            Bạn có thể xem sản phẩm thoải mái. Để gửi đơn và theo dõi tiến độ, vui lòng đăng nhập hoặc tạo tài khoản bên dưới.
+          </p>
         </div>
       )}
 
       <div className="text-center space-y-2">
-        <HankoStamp text="MEMBER" size="md" />
+        <HankoStamp text="THÀNH VIÊN" size="md" />
         <h1 className="font-serif-jp text-2xl font-medium text-ink">
           {mode === 'login' ? 'Đăng Nhập Tài Khoản' : 'Tạo Tài Khoản Mới'}
         </h1>
@@ -92,7 +92,7 @@ export function CustomerAuthForm({ redirectTo }: { redirectTo: string }) {
       </div>
 
       {errorMsg && (
-        <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs">
+        <div className="p-3 border-l-2 border-vermilion bg-vermilion-bg/40 text-vermilion text-xs">
           {errorMsg}
         </div>
       )}

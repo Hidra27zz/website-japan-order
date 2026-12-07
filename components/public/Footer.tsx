@@ -46,7 +46,7 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/tra-cuu" className="text-vermilion font-medium hover:underline">
+                <Link href="/tra-cuu-don" className="text-vermilion font-medium hover:underline">
                   Tra cứu tiến độ đơn hàng
                 </Link>
               </li>

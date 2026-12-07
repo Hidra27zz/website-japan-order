@@ -87,6 +87,8 @@ export interface Order {
   id: string;
   code: string;
   customer_id?: string | null;
+  auth_user_id?: string | null;
+  customer_email?: string | null;
   batch_id?: string | null;
   customer_name: string;
   customer_phone?: string | null;

@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
 
@@ -21,10 +22,10 @@ export interface AdminSession {
 export function isSupabaseConfigured(): boolean {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  return Boolean(url && key && !url.includes('placeholder'));
+  return Boolean(url && key && url.startsWith('http') && !url.includes('placeholder'));
 }
 
-export async function getAdminSession(): Promise<AdminSession | null> {
+export const getAdminSession = cache(async (): Promise<AdminSession | null> => {
   if (isSupabaseConfigured()) {
     try {
       const supabase = await createClient();
@@ -57,9 +58,9 @@ export async function getAdminSession(): Promise<AdminSession | null> {
   } catch {
     return null;
   }
-}
+});
 
-export async function getCustomerSession(): Promise<CustomerSession | null> {
+export const getCustomerSession = cache(async (): Promise<CustomerSession | null> => {
   if (isSupabaseConfigured()) {
     try {
       const supabase = await createClient();
@@ -87,11 +88,11 @@ export async function getCustomerSession(): Promise<CustomerSession | null> {
 
   try {
     const parsed = JSON.parse(raw) as CustomerSession;
-    if (parsed.email) {
+    if (parsed.email && parsed.id) {
       return parsed;
     }
     return null;
   } catch {
     return null;
   }
-}
+});

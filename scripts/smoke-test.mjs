@@ -193,6 +193,43 @@ assert(
   fs.existsSync(publicFaq) && fs.existsSync(publicPolicy) && fs.existsSync(publicPopup)
 );
 
+// 16. Kiểm tra BUG-SEC-001: Tách biệt đơn hàng theo userId & RLS migration
+const queriesContent = fs.readFileSync(path.join(process.cwd(), 'lib', 'queries', 'index.ts'), 'utf-8');
+const rlsAuthPath = path.join(process.cwd(), 'supabase', 'migrations', '20260101000600_orders_auth_rls.sql');
+assert(
+  'SMOKE-16',
+  'Bảo mật BUG-SEC-001: getOrdersByCustomer lọc nghiêm ngặt auth_user_id & có RLS policy mới',
+  queriesContent.includes("eq('auth_user_id', user.id)") &&
+    queriesContent.includes('o.auth_user_id === userId') &&
+    fs.existsSync(rlsAuthPath)
+);
+
+// 17. Kiểm tra chống 404 (/tra-cuu -> /tra-cuu-don & app/icon.svg)
+const cmsJsonContent = fs.readFileSync(cmsDataPath, 'utf-8');
+assert(
+  'SMOKE-17',
+  'Không còn link gãy /tra-cuu trong Footer/CMS và có favicon app/icon.svg chống 404',
+  !footerContent.includes('"/tra-cuu"') &&
+    !cmsJsonContent.includes('"/tra-cuu"') &&
+    fs.existsSync(path.join(process.cwd(), 'app', 'icon.svg'))
+);
+
+// 18. Kiểm tra BUG-UIUX-002: Japanese Minimalism trên trang Tài khoản khách hàng
+const profileManagerContent = fs.readFileSync(
+  path.join(process.cwd(), 'components', 'public', 'CustomerProfileManager.tsx'),
+  'utf-8'
+);
+assert(
+  'SMOKE-18',
+  'Design System BUG-UIUX-002: CustomerProfileManager không dùng emoji tab hay badge màu đại trà',
+  !profileManagerContent.includes('📦') &&
+    !profileManagerContent.includes('👤') &&
+    !profileManagerContent.includes('🔒') &&
+    !profileManagerContent.includes('bg-emerald-') &&
+    !profileManagerContent.includes('bg-purple-') &&
+    !profileManagerContent.includes('bg-blue-')
+);
+
 console.log('\n====================================================');
 console.log(`📊 KẾT QUẢ SMOKE TEST: ${passed}/${total} PASS (${Math.round((passed / total) * 100)}%)`);
 console.log('====================================================\n');

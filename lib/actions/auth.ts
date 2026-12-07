@@ -94,10 +94,11 @@ export async function customerSignInAction(email: string, password: string) {
   }
 
   const cookieStore = await cookies();
+  const customerId = `cust-${Buffer.from(cleanEmail).toString('hex').slice(0, 12)}`;
   cookieStore.set(
     CUSTOMER_COOKIE_NAME,
     JSON.stringify({
-      id: `cust-${Buffer.from(cleanEmail).toString('hex').slice(0, 8)}`,
+      id: customerId,
       email: cleanEmail,
       name: cleanEmail.split('@')[0],
       phone: '',
@@ -151,10 +152,11 @@ export async function customerSignUpAction(input: {
   }
 
   const cookieStore = await cookies();
+  const customerId = `cust-${Buffer.from(cleanEmail).toString('hex').slice(0, 12)}`;
   cookieStore.set(
     CUSTOMER_COOKIE_NAME,
     JSON.stringify({
-      id: `cust-${crypto.randomUUID().slice(0, 8)}`,
+      id: customerId,
       email: cleanEmail,
       name: input.name.trim(),
       phone: input.phone.trim(),

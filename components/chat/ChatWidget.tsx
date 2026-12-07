@@ -95,28 +95,30 @@ export function ChatWidget() {
       {/* Nút mở Chatbox hỗ trợ */}
       {!isOpen && (
         <button
+          type="button"
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-6 right-6 z-50 h-14 w-14 bg-ink text-paper flex flex-col items-center justify-center shadow-lg hover:bg-vermilion transition-all duration-300 rounded-full"
+          className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 h-12 px-4 sm:h-14 sm:w-14 sm:px-0 bg-ink text-paper flex flex-col items-center justify-center border border-stone-700 hover:bg-vermilion transition-colors duration-200"
           title="Tư vấn đặt hàng trực tiếp"
+          aria-label="Mở hộp thoại tư vấn"
         >
-          <span className="text-lg leading-none">💬</span>
-          <span className="text-[9px] uppercase tracking-wider mt-1 font-bold">Chat</span>
+          <span className="text-[10px] uppercase tracking-[0.18em] font-semibold">Tư vấn</span>
         </button>
       )}
 
       {/* Cửa sổ Chat */}
       {isOpen && (
-        <div className="fixed bottom-6 right-6 z-50 w-[360px] max-w-[calc(100vw-2rem)] h-[520px] bg-paper border border-stone-300 shadow-2xl flex flex-col animate-in fade-in slide-in-from-bottom-4 duration-200">
+        <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[360px] h-[min(500px,75dvh)] bg-paper border border-stone-300 shadow-lg flex flex-col">
           {/* Header */}
-          <div className="flex items-center justify-between px-5 py-4 border-b border-stone-200 bg-paper-warm">
+          <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 sm:py-4 border-b border-stone-200 bg-paper-warm">
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-success" />
+              <span className="h-1.5 w-1.5 rounded-full bg-vermilion" />
               <div>
                 <p className="label-caps text-ink">TƯ VẤN HÀNG NHẬT 1:1</p>
-                <p className="text-[11px] text-ink-mute font-light">Phản hồi nhanh trong 15-30 phút</p>
+                <p className="text-[11px] text-ink-mute font-light">Phản hồi nhanh trong 15–30 phút</p>
               </div>
             </div>
             <button
+              type="button"
               onClick={() => setIsOpen(false)}
               className="text-xs uppercase tracking-widest text-ink-mute hover:text-ink px-2 py-1"
             >

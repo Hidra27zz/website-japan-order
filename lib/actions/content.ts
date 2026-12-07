@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
-import { getAdminSession } from '@/lib/auth/session';
+import { getAdminSession, isSupabaseConfigured } from '@/lib/auth/session';
 import { getLocalCmsData, saveLocalCmsData } from '@/lib/cms';
 import type { PageSection, Policy, Faq, MenuItem, Popup } from '@/types/cms';
 
@@ -24,47 +24,47 @@ export async function updatePageSectionAction(params: {
     const now = new Date().toISOString();
 
     // 1. Update in Supabase if connected
-    try {
-      const supabase = await createClient();
-      
-      // Get existing section
-      const { data: existing } = await supabase
-        .from('page_sections')
-        .select('id, content')
-        .eq('page', page)
-        .eq('section_key', section_key)
-        .maybeSingle();
-
-      if (existing) {
-        // Save version snapshot
-        await supabase.from('page_section_versions').insert({
-          section_id: existing.id,
-          content: existing.content,
-          created_by: admin.id,
-        });
-
-        // Update section
-        await supabase
+    if (isSupabaseConfigured()) {
+      try {
+        const supabase = await createClient();
+        
+        // Get existing section
+        const { data: existing } = await supabase
           .from('page_sections')
-          .update({
+          .select('id, content')
+          .eq('page', page)
+          .eq('section_key', section_key)
+          .maybeSingle();
+
+        if (existing) {
+          await supabase.from('page_section_versions').insert({
+            section_id: existing.id,
+            content: existing.content,
+            created_by: admin.id,
+          });
+
+          await supabase
+            .from('page_sections')
+            .update({
+              title: title || null,
+              content,
+              is_active,
+              updated_at: now,
+            })
+            .eq('id', existing.id);
+        } else {
+          await supabase.from('page_sections').insert({
+            page,
+            section_key,
             title: title || null,
             content,
             is_active,
+            created_at: now,
             updated_at: now,
-          })
-          .eq('id', existing.id);
-      } else {
-        await supabase.from('page_sections').insert({
-          page,
-          section_key,
-          title: title || null,
-          content,
-          is_active,
-          created_at: now,
-          updated_at: now,
-        });
-      }
-    } catch {}
+          });
+        }
+      } catch {}
+    }
 
     // 2. Always persist locally for development mode
     const local = getLocalCmsData();
@@ -126,19 +126,21 @@ export async function upsertPolicyAction(formData: FormData) {
     }
 
     // Try Supabase
-    try {
-      const supabase = await createClient();
-      if (id) {
-        await supabase
-          .from('policies')
-          .update({ slug, title, content_markdown, is_active, display_order, updated_at: now })
-          .eq('id', id);
-      } else {
-        await supabase
-          .from('policies')
-          .insert({ slug, title, content_markdown, is_active, display_order, created_at: now, updated_at: now });
-      }
-    } catch {}
+    if (isSupabaseConfigured()) {
+      try {
+        const supabase = await createClient();
+        if (id) {
+          await supabase
+            .from('policies')
+            .update({ slug, title, content_markdown, is_active, display_order, updated_at: now })
+            .eq('id', id);
+        } else {
+          await supabase
+            .from('policies')
+            .insert({ slug, title, content_markdown, is_active, display_order, created_at: now, updated_at: now });
+        }
+      } catch {}
+    }
 
     // Local file fallback
     const local = getLocalCmsData();
@@ -180,10 +182,12 @@ export async function deletePolicyAction(id: string) {
   }
 
   try {
-    try {
-      const supabase = await createClient();
-      await supabase.from('policies').delete().eq('id', id);
-    } catch {}
+    if (isSupabaseConfigured()) {
+      try {
+        const supabase = await createClient();
+        await supabase.from('policies').delete().eq('id', id);
+      } catch {}
+    }
 
     const local = getLocalCmsData();
     local.policies = local.policies.filter((p) => p.id !== id);
@@ -218,19 +222,21 @@ export async function upsertFaqAction(formData: FormData) {
       return { ok: false, error: 'Vui lòng nhập đầy đủ câu hỏi và câu trả lời.' };
     }
 
-    try {
-      const supabase = await createClient();
-      if (id) {
-        await supabase
-          .from('faqs')
-          .update({ category, question, answer, display_order, is_active, updated_at: now })
-          .eq('id', id);
-      } else {
-        await supabase
-          .from('faqs')
-          .insert({ category, question, answer, display_order, is_active, created_at: now, updated_at: now });
-      }
-    } catch {}
+    if (isSupabaseConfigured()) {
+      try {
+        const supabase = await createClient();
+        if (id) {
+          await supabase
+            .from('faqs')
+            .update({ category, question, answer, display_order, is_active, updated_at: now })
+            .eq('id', id);
+        } else {
+          await supabase
+            .from('faqs')
+            .insert({ category, question, answer, display_order, is_active, created_at: now, updated_at: now });
+        }
+      } catch {}
+    }
 
     const local = getLocalCmsData();
     if (id) {
@@ -270,10 +276,12 @@ export async function deleteFaqAction(id: string) {
   }
 
   try {
-    try {
-      const supabase = await createClient();
-      await supabase.from('faqs').delete().eq('id', id);
-    } catch {}
+    if (isSupabaseConfigured()) {
+      try {
+        const supabase = await createClient();
+        await supabase.from('faqs').delete().eq('id', id);
+      } catch {}
+    }
 
     const local = getLocalCmsData();
     local.faqs = local.faqs.filter((f) => f.id !== id);
@@ -309,19 +317,21 @@ export async function upsertMenuItemAction(formData: FormData) {
       return { ok: false, error: 'Vui lòng nhập tên menu và đường dẫn.' };
     }
 
-    try {
-      const supabase = await createClient();
-      if (id) {
-        await supabase
-          .from('menu_items')
-          .update({ location, label, url, target, display_order, is_active })
-          .eq('id', id);
-      } else {
-        await supabase
-          .from('menu_items')
-          .insert({ location, label, url, target, display_order, is_active, created_at: now });
-      }
-    } catch {}
+    if (isSupabaseConfigured()) {
+      try {
+        const supabase = await createClient();
+        if (id) {
+          await supabase
+            .from('menu_items')
+            .update({ location, label, url, target, display_order, is_active })
+            .eq('id', id);
+        } else {
+          await supabase
+            .from('menu_items')
+            .insert({ location, label, url, target, display_order, is_active, created_at: now });
+        }
+      } catch {}
+    }
 
     const local = getLocalCmsData();
     if (id) {
@@ -361,10 +371,12 @@ export async function deleteMenuItemAction(id: string) {
   }
 
   try {
-    try {
-      const supabase = await createClient();
-      await supabase.from('menu_items').delete().eq('id', id);
-    } catch {}
+    if (isSupabaseConfigured()) {
+      try {
+        const supabase = await createClient();
+        await supabase.from('menu_items').delete().eq('id', id);
+      } catch {}
+    }
 
     const local = getLocalCmsData();
     local.menu_items = local.menu_items.filter((m) => m.id !== id);
@@ -407,19 +419,21 @@ export async function upsertPopupAction(formData: FormData) {
 
     const content = { message, image_url, button_text, button_url, bg_color };
 
-    try {
-      const supabase = await createClient();
-      if (id) {
-        await supabase
-          .from('popups')
-          .update({ title, type, content, is_active, frequency, start_date, end_date, updated_at: now })
-          .eq('id', id);
-      } else {
-        await supabase
-          .from('popups')
-          .insert({ title, type, content, is_active, frequency, start_date, end_date, created_at: now, updated_at: now });
-      }
-    } catch {}
+    if (isSupabaseConfigured()) {
+      try {
+        const supabase = await createClient();
+        if (id) {
+          await supabase
+            .from('popups')
+            .update({ title, type, content, is_active, frequency, start_date, end_date, updated_at: now })
+            .eq('id', id);
+        } else {
+          await supabase
+            .from('popups')
+            .insert({ title, type, content, is_active, frequency, start_date, end_date, created_at: now, updated_at: now });
+        }
+      } catch {}
+    }
 
     const local = getLocalCmsData();
     if (id) {
@@ -461,10 +475,12 @@ export async function togglePopupAction(id: string, is_active: boolean) {
   }
 
   try {
-    try {
-      const supabase = await createClient();
-      await supabase.from('popups').update({ is_active, updated_at: new Date().toISOString() }).eq('id', id);
-    } catch {}
+    if (isSupabaseConfigured()) {
+      try {
+        const supabase = await createClient();
+        await supabase.from('popups').update({ is_active, updated_at: new Date().toISOString() }).eq('id', id);
+      } catch {}
+    }
 
     const local = getLocalCmsData();
     const p = local.popups.find((item) => item.id === id);
@@ -491,10 +507,12 @@ export async function deletePopupAction(id: string) {
   }
 
   try {
-    try {
-      const supabase = await createClient();
-      await supabase.from('popups').delete().eq('id', id);
-    } catch {}
+    if (isSupabaseConfigured()) {
+      try {
+        const supabase = await createClient();
+        await supabase.from('popups').delete().eq('id', id);
+      } catch {}
+    }
 
     const local = getLocalCmsData();
     local.popups = local.popups.filter((p) => p.id !== id);
