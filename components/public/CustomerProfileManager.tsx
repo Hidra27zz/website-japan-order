@@ -8,6 +8,7 @@ import {
   updateCustomerPasswordAction,
   customerSignOutAction,
 } from '@/lib/actions/auth';
+import { useToast } from '@/components/ui/ToastProvider';
 import type { CustomerSession } from '@/lib/auth/session';
 import type { Order, OrderStatus } from '@/types';
 
@@ -30,6 +31,7 @@ const STATUS_MAP: Record<OrderStatus, { label: string; dotClass: string; textCla
 };
 
 export function CustomerProfileManager({ session, orders }: Props) {
+  const { showToast, setPendingToast } = useToast();
   const [activeTab, setActiveTab] = useState<'orders' | 'profile' | 'password'>('orders');
   const [isPending, startTransition] = useTransition();
   const [profileMsg, setProfileMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -46,9 +48,13 @@ export function CustomerProfileManager({ session, orders }: Props) {
     startTransition(async () => {
       const res = await updateCustomerProfileAction(formData);
       if (res.ok) {
-        setProfileMsg({ type: 'success', text: 'Đã cập nhật thông tin hồ sơ nhận hàng.' });
+        const msg = 'Đã cập nhật thông tin hồ sơ nhận hàng.';
+        setProfileMsg({ type: 'success', text: msg });
+        showToast(msg, 'success');
       } else {
-        setProfileMsg({ type: 'error', text: res.error || 'Có lỗi xảy ra khi cập nhật.' });
+        const msg = res.error || 'Có lỗi xảy ra khi cập nhật.';
+        setProfileMsg({ type: 'error', text: msg });
+        showToast(msg, 'error');
       }
     });
   };
@@ -61,10 +67,14 @@ export function CustomerProfileManager({ session, orders }: Props) {
     startTransition(async () => {
       const res = await updateCustomerPasswordAction(formData);
       if (res.ok) {
-        setPwdMsg({ type: 'success', text: 'Đã cập nhật mật khẩu mới.' });
+        const msg = 'Đã cập nhật mật khẩu mới thành công.';
+        setPwdMsg({ type: 'success', text: msg });
+        showToast(msg, 'success');
         form.reset();
       } else {
-        setPwdMsg({ type: 'error', text: res.error || 'Có lỗi xảy ra khi đổi mật khẩu.' });
+        const msg = res.error || 'Có lỗi xảy ra khi đổi mật khẩu.';
+        setPwdMsg({ type: 'error', text: msg });
+        showToast(msg, 'error');
       }
     });
   };
@@ -98,7 +108,12 @@ export function CustomerProfileManager({ session, orders }: Props) {
           >
             Đặt hàng mới
           </Link>
-          <form action={customerSignOutAction}>
+          <form
+            action={async () => {
+              setPendingToast('Đã đăng xuất tài khoản.', 'info');
+              await customerSignOutAction();
+            }}
+          >
             <button
               type="submit"
               className="px-4 py-2.5 border border-stone-300 text-ink text-xs uppercase tracking-widest font-medium hover:border-ink transition-colors"

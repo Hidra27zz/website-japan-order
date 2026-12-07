@@ -4,11 +4,14 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { HankoStamp } from '@/components/public/HankoStamp';
 import { customerSignInAction, customerSignUpAction } from '@/lib/actions/auth';
+import { useToast } from '@/components/ui/ToastProvider';
 
 export function CustomerAuthForm({ redirectTo }: { redirectTo: string }) {
+  const { setPendingToast, showToast } = useToast();
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -20,6 +23,7 @@ export function CustomerAuthForm({ redirectTo }: { redirectTo: string }) {
     e.preventDefault();
     setIsLoading(true);
     setErrorMsg('');
+    setSuccessMsg('');
 
     try {
       const res =
@@ -28,14 +32,29 @@ export function CustomerAuthForm({ redirectTo }: { redirectTo: string }) {
           : await customerSignUpAction({ name, phone, email, password, address });
 
       if (res.ok) {
+        const msg =
+          mode === 'login'
+            ? 'Đăng nhập thành công! Đang chuyển hướng...'
+            : 'Đăng ký tài khoản thành công! Chào mừng bạn đến với MISE JAPAN.';
+        setSuccessMsg(msg);
+        setPendingToast(
+          mode === 'login' ? 'Đăng nhập tài khoản thành công!' : 'Đăng ký tài khoản thành công!',
+          'success'
+        );
         // Điều hướng toàn trang để middleware và Header đọc ngay cookie phiên mới, tránh lỗi RSC fetch abort
-        window.location.assign(redirectTo || '/tai-khoan');
+        setTimeout(() => {
+          window.location.assign(redirectTo || '/tai-khoan');
+        }, 500);
         return;
       }
 
-      setErrorMsg(res.error || 'Có lỗi xảy ra, vui lòng thử lại.');
+      const err = res.error || 'Có lỗi xảy ra, vui lòng thử lại.';
+      setErrorMsg(err);
+      showToast(err, 'error');
     } catch {
-      setErrorMsg('Kết nối không ổn định. Vui lòng thử lại.');
+      const err = 'Kết nối không ổn định. Vui lòng thử lại.';
+      setErrorMsg(err);
+      showToast(err, 'error');
     } finally {
       setIsLoading(false);
     }
@@ -90,6 +109,12 @@ export function CustomerAuthForm({ redirectTo }: { redirectTo: string }) {
           Đăng ký
         </button>
       </div>
+
+      {successMsg && (
+        <div className="p-3 border-l-2 border-ink bg-paper-warm text-ink text-xs font-medium">
+          {successMsg}
+        </div>
+      )}
 
       {errorMsg && (
         <div className="p-3 border-l-2 border-vermilion bg-vermilion-bg/40 text-vermilion text-xs">

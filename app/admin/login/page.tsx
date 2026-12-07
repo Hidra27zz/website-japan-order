@@ -2,30 +2,37 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { HankoStamp } from '@/components/public/HankoStamp';
 import { adminSignInAction } from '@/lib/actions/auth';
+import { useToast } from '@/components/ui/ToastProvider';
 
 export default function AdminLoginPage() {
+  const { setPendingToast, showToast } = useToast();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     setErrorMsg('');
+    setSuccessMsg('');
 
     const res = await adminSignInAction(email, password);
     setIsLoading(false);
 
     if (res.ok) {
-      router.push('/admin');
-      router.refresh();
+      setSuccessMsg('Đăng nhập quản trị thành công! Đang vào trang quản lý...');
+      setPendingToast('Đăng nhập quản trị thành công!', 'success');
+      setTimeout(() => {
+        window.location.assign('/admin');
+      }, 400);
     } else {
-      setErrorMsg(res.error || 'Đăng nhập quản trị thất bại.');
+      const err = res.error || 'Đăng nhập quản trị thất bại.';
+      setErrorMsg(err);
+      showToast(err, 'error');
     }
   };
 
@@ -46,8 +53,14 @@ export default function AdminLoginPage() {
           </p>
         </div>
 
+        {successMsg && (
+          <div className="p-3 border-l-2 border-ink bg-paper-warm text-ink text-xs font-medium">
+            {successMsg}
+          </div>
+        )}
+
         {errorMsg && (
-          <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs">
+          <div className="p-3 border-l-2 border-vermilion bg-vermilion-bg/40 text-vermilion text-xs">
             {errorMsg}
           </div>
         )}

@@ -3,10 +3,12 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { upsertProductAction } from '@/lib/actions/admin';
+import { useToast } from '@/components/ui/ToastProvider';
 import type { Product } from '@/types';
 
 export function EditProductForm({ product }: { product: Product }) {
   const router = useRouter();
+  const { setPendingToast, showToast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -45,10 +47,13 @@ export function EditProductForm({ product }: { product: Product }) {
 
     setIsSubmitting(false);
     if (res.ok) {
+      setPendingToast('Đã cập nhật thông tin sản phẩm!', 'success');
       router.push('/admin/san-pham');
       router.refresh();
     } else {
-      setMessage(res.error || 'Đã lưu thay đổi (chế độ xem trước local)');
+      const err = res.error || 'Đã lưu thay đổi (chế độ xem trước local)';
+      setMessage(err);
+      showToast(err, 'info');
     }
   };
 

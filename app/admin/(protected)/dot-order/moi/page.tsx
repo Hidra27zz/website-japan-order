@@ -4,9 +4,11 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { upsertBatchAction } from '@/lib/actions/admin';
+import { useToast } from '@/components/ui/ToastProvider';
 
 export default function AdminNewBatchPage() {
   const router = useRouter();
+  const { setPendingToast, showToast } = useToast();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [coverImage, setCoverImage] = useState('');
@@ -42,10 +44,13 @@ export default function AdminNewBatchPage() {
 
     setIsSubmitting(false);
     if (res.ok) {
+      setPendingToast('Đã tạo đợt gom hàng mới thành công!', 'success');
       router.push('/admin/dot-order');
       router.refresh();
     } else {
-      setErrorMsg(res.error || 'Không thể lưu đợt order');
+      const err = res.error || 'Không thể lưu đợt order';
+      setErrorMsg(err);
+      showToast(err, 'error');
     }
   };
 

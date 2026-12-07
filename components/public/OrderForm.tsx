@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { createPublicOrder } from '@/lib/actions/orders';
 import { formatVND } from '@/lib/utils';
 import { HankoStamp } from './HankoStamp';
+import { useToast } from '@/components/ui/ToastProvider';
 import type { Product, OrderBatch } from '@/types';
 import type { CustomerSession } from '@/lib/auth/session';
 import type { SiteSettings } from '@/lib/settings';
@@ -33,6 +34,7 @@ export function OrderForm({
   customer,
   settings,
 }: OrderFormProps) {
+  const { showToast } = useToast();
   const [customerName, setCustomerName] = useState(customer?.name || '');
   const [customerPhone, setCustomerPhone] = useState(customer?.phone || '');
   const [customerZalo, setCustomerZalo] = useState(customer?.phone || '');
@@ -99,6 +101,7 @@ export function OrderForm({
         },
       ];
     });
+    showToast(`Đã thêm "${prod.name}" vào đơn hàng.`, 'success');
   };
 
   const handleAddCustomItem = () => {
@@ -121,6 +124,7 @@ export function OrderForm({
     };
 
     setItems((prev) => [...prev, newItem]);
+    showToast(`Đã thêm món order riêng "${customName.trim()}".`, 'success');
     setCustomName('');
     setCustomLink('');
     setCustomPrice('');
@@ -130,6 +134,7 @@ export function OrderForm({
 
   const handleRemoveItem = (productId: string) => {
     setItems((prev) => prev.filter((i) => i.product_id !== productId));
+    showToast('Đã xoá sản phẩm khỏi đơn hàng.', 'info');
   };
 
   const handleUpdateQty = (productId: string, delta: number) => {
@@ -171,8 +176,11 @@ export function OrderForm({
 
     if (res.ok) {
       setSuccessOrder(res.order || { code: 'DH2026-X' });
+      showToast('Gửi đơn đặt hàng thành công!', 'success');
     } else {
-      setErrorMessage(res.error || 'Có lỗi xảy ra khi tạo đơn hàng.');
+      const err = res.error || 'Có lỗi xảy ra khi tạo đơn hàng.';
+      setErrorMessage(err);
+      showToast(err, 'error');
     }
   };
 

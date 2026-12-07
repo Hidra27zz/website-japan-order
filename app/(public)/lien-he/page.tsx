@@ -2,15 +2,33 @@ import React from 'react';
 import { SectionHeading } from '@/components/public/SectionHeading';
 import { HankoStamp } from '@/components/public/HankoStamp';
 
-export default function ContactPage() {
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ success?: string; error?: string }>;
+}) {
+  const { success, error } = await searchParams;
+
   return (
-    <div className="max-w-[1200px] mx-auto px-6 md:px-10 py-12 md:py-16">
+    <div className="max-w-[1200px] mx-auto px-5 sm:px-6 md:px-10 py-12 md:py-16">
       <SectionHeading
         number="02"
         label="CONTACT & SUPPORT"
         title="Liên Hệ & Yêu Cầu Tìm Hàng"
         subtitle="Nếu bạn đang tìm một sản phẩm nội địa Nhật hiếm hoặc cần tư vấn lộ trình order, hãy để lại tin nhắn cho chúng tôi."
       />
+
+      {success === 'true' && (
+        <div className="mt-6 p-4 border-l-2 border-ink bg-paper-warm text-ink text-xs sm:text-sm">
+          Đã gửi thông điệp thành công. Shop sẽ kiểm tra và phản hồi bạn qua SĐT/Zalo trong thời gian sớm nhất.
+        </div>
+      )}
+
+      {error === 'true' && (
+        <div className="mt-6 p-4 border-l-2 border-vermilion bg-vermilion-bg/40 text-vermilion text-xs sm:text-sm">
+          Có lỗi xảy ra khi gửi tin nhắn. Vui lòng thử lại hoặc liên hệ trực tiếp qua Hotline/Zalo.
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 pt-6">
         {/* Form liên hệ */}

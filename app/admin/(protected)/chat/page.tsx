@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useToast } from '@/components/ui/ToastProvider';
 import type { ChatRoom, Message } from '@/types';
 
 export default function AdminChatInboxPage() {
+  const { showToast } = useToast();
   const [rooms, setRooms] = useState<ChatRoom[]>([]);
   const [activeRoomId, setActiveRoomId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -99,6 +101,7 @@ export default function AdminChatInboxPage() {
       setActiveRoomId(next[0]?.id || null);
       return next;
     });
+    showToast('Đã lưu trữ cuộc hội thoại.', 'success');
   };
 
   const handleSendReply = async (e: React.FormEvent) => {

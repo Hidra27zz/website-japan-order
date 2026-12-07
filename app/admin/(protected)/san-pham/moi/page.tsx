@@ -4,9 +4,11 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { upsertProductAction } from '@/lib/actions/admin';
 import Link from 'next/link';
+import { useToast } from '@/components/ui/ToastProvider';
 
 export default function AdminNewProductPage() {
   const router = useRouter();
+  const { setPendingToast, showToast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -65,9 +67,12 @@ export default function AdminNewProductPage() {
     setIsSubmitting(false);
 
     if (res.ok) {
+      setPendingToast('Đã thêm sản phẩm mới thành công!', 'success');
       router.push('/admin/san-pham');
     } else {
-      setErrorMsg(res.error || 'Lỗi khi lưu sản phẩm');
+      const err = res.error || 'Lỗi khi lưu sản phẩm';
+      setErrorMsg(err);
+      showToast(err, 'error');
     }
   };
 

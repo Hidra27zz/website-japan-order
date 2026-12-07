@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Be_Vietnam_Pro } from 'next/font/google';
+import { ToastProvider } from '@/components/ui/ToastProvider';
 import './globals.css';
 
 // Font được thiết kế riêng cho tiếng Việt — hỗ trợ toàn bộ dấu câu (ngã, huyền, sắc, nặng, hỏi)
@@ -27,7 +28,7 @@ export default function RootLayout({
   return (
     <html lang="vi" className={beVietnamPro.variable}>
       <body className="min-h-screen selection:bg-vermilion selection:text-paper font-sans">
-        {children}
+        <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
   );
