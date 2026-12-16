@@ -2,7 +2,46 @@ import fs from 'fs';
 import path from 'path';
 import type { Order } from '@/types';
 
-const ORDERS_FILE_PATH = path.join(process.cwd(), 'data', 'orders.json');
+const PRIMARY_DATA_DIR = path.join(process.cwd(), 'data');
+const TMP_DATA_DIR = '/tmp/mise-data';
+const ORDERS_FILENAME = 'orders.json';
+
+function resolveOrdersReadPath(): string | null {
+  const tmpFile = path.join(TMP_DATA_DIR, ORDERS_FILENAME);
+  if (fs.existsSync(tmpFile)) return tmpFile;
+
+  const primaryFile = path.join(PRIMARY_DATA_DIR, ORDERS_FILENAME);
+  if (fs.existsSync(primaryFile)) return primaryFile;
+
+  return null;
+}
+
+function writeOrdersFile(orders: Order[]): void {
+  const payload = JSON.stringify(orders, null, 2);
+
+  try {
+    if (!fs.existsSync(PRIMARY_DATA_DIR)) {
+      fs.mkdirSync(PRIMARY_DATA_DIR, { recursive: true });
+    }
+    fs.writeFileSync(path.join(PRIMARY_DATA_DIR, ORDERS_FILENAME), payload, 'utf-8');
+    const tmpFile = path.join(TMP_DATA_DIR, ORDERS_FILENAME);
+    if (fs.existsSync(tmpFile)) {
+      fs.writeFileSync(tmpFile, payload, 'utf-8');
+    }
+    return;
+  } catch {
+    // Fallback to /tmp on read-only filesystems (e.g. Vercel)
+  }
+
+  try {
+    if (!fs.existsSync(TMP_DATA_DIR)) {
+      fs.mkdirSync(TMP_DATA_DIR, { recursive: true });
+    }
+    fs.writeFileSync(path.join(TMP_DATA_DIR, ORDERS_FILENAME), payload, 'utf-8');
+  } catch (err) {
+    console.error('Error saving local orders:', err);
+  }
+}
 
 export const SEED_DEMO_ORDERS: Order[] = [
   {
@@ -72,8 +111,9 @@ export const SEED_DEMO_ORDERS: Order[] = [
 
 export function readLocalUserOrders(): Order[] {
   try {
-    if (fs.existsSync(ORDERS_FILE_PATH)) {
-      const raw = fs.readFileSync(ORDERS_FILE_PATH, 'utf-8');
+    const filePath = resolveOrdersReadPath();
+    if (filePath) {
+      const raw = fs.readFileSync(filePath, 'utf-8');
       const parsed = JSON.parse(raw);
       return Array.isArray(parsed) ? (parsed as Order[]) : [];
     }
@@ -83,15 +123,22 @@ export function readLocalUserOrders(): Order[] {
   return [];
 }
 
+/**
+ * Trả về toàn bộ đơn hàng cho Admin (gộp đơn tạo mới và seed demo nếu chưa khởi tạo file).
+ */
+export function readAllLocalOrdersForAdmin(): Order[] {
+  const filePath = resolveOrdersReadPath();
+  if (filePath) {
+    return readLocalUserOrders();
+  }
+  return [...SEED_DEMO_ORDERS];
+}
+
 export function appendLocalUserOrder(order: Order): void {
   try {
-    const dir = path.dirname(ORDERS_FILE_PATH);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    const existing = readLocalUserOrders();
+    const existing = readAllLocalOrdersForAdmin();
     existing.unshift(order);
-    fs.writeFileSync(ORDERS_FILE_PATH, JSON.stringify(existing, null, 2), 'utf-8');
+    writeOrdersFile(existing);
   } catch (err) {
     console.error('Error saving local order:', err);
   }
@@ -99,11 +146,23 @@ export function appendLocalUserOrder(order: Order): void {
 
 export function updateLocalUserOrder(orderId: string, patch: Partial<Order>): boolean {
   try {
-    const existing = readLocalUserOrders();
+    const existing = readAllLocalOrdersForAdmin();
     const idx = existing.findIndex((o) => o.id === orderId);
     if (idx < 0) return false;
     existing[idx] = { ...existing[idx], ...patch, updated_at: new Date().toISOString() };
-    fs.writeFileSync(ORDERS_FILE_PATH, JSON.stringify(existing, null, 2), 'utf-8');
+    writeOrdersFile(existing);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function deleteLocalOrder(orderId: string): boolean {
+  try {
+    const existing = readAllLocalOrdersForAdmin();
+    const next = existing.filter((o) => o.id !== orderId);
+    if (next.length === existing.length) return false;
+    writeOrdersFile(next);
     return true;
   } catch {
     return false;
