@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { isSupabaseConfigured } from '@/lib/auth/session';
 import { updateLocalUserOrder } from '@/lib/orders-local';
+import { upsertLocalProduct, upsertLocalBatch } from '@/lib/admin-local';
 import { productSchema, batchSchema } from '@/lib/validators';
 import { slugify } from '@/lib/utils';
 
@@ -13,10 +14,13 @@ export async function upsertProductAction(formData: unknown) {
     const slug = parsed.slug || slugify(parsed.name);
 
     if (!isSupabaseConfigured()) {
+      const saved = upsertLocalProduct({ ...parsed, slug });
       revalidatePath('/admin/san-pham');
+      revalidatePath(`/admin/san-pham/${saved.id}`);
       revalidatePath('/san-pham');
+      revalidatePath(`/san-pham/${saved.slug}`);
       revalidatePath('/');
-      return { ok: true, data: { ...parsed, slug } };
+      return { ok: true, data: saved };
     }
 
     const { data, error } = await supabaseAdmin
@@ -45,10 +49,13 @@ export async function upsertBatchAction(formData: unknown) {
     const slug = parsed.slug || slugify(parsed.title);
 
     if (!isSupabaseConfigured()) {
+      const saved = upsertLocalBatch({ ...parsed, slug });
       revalidatePath('/admin/dot-order');
+      revalidatePath(`/admin/dot-order/${saved.id}`);
       revalidatePath('/dot-order');
+      revalidatePath(`/dot-order/${saved.slug}`);
       revalidatePath('/');
-      return { ok: true, data: { ...parsed, slug } };
+      return { ok: true, data: saved };
     }
 
     const { data, error } = await supabaseAdmin
