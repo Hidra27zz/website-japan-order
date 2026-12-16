@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const productSchema = z.object({
-  id: z.string().uuid().optional(),
+  id: z.string().min(1).optional(),
   name: z.string().min(1, 'Tên sản phẩm không được để trống').max(200),
   slug: z.string().max(200).optional().or(z.literal('')),
   name_jp: z.string().max(200).optional().nullable(),
@@ -18,7 +18,7 @@ export const productSchema = z.object({
 });
 
 export const batchSchema = z.object({
-  id: z.string().uuid().optional(),
+  id: z.string().min(1).optional(),
   slug: z.string().max(200).optional().or(z.literal('')),
   title: z.string().min(1, 'Tiêu đề không được để trống').max(200),
   description: z.string().optional().nullable(),

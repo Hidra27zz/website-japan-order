@@ -54,7 +54,7 @@ export const ctaFinalSchema = z.object({
 });
 
 export const policySchema = z.object({
-  id: z.string().uuid().optional(),
+  id: z.string().min(1).optional(),
   slug: z.string().min(1, 'Đường dẫn (slug) không được để trống').regex(/^[a-z0-9-]+$/, 'Slug chỉ gồm chữ thường, số và dấu gạch ngang'),
   title: z.string().min(1, 'Tiêu đề không được để trống').max(200),
   content_markdown: z.string().min(1, 'Nội dung markdown không được để trống'),
@@ -63,7 +63,7 @@ export const policySchema = z.object({
 });
 
 export const faqSchema = z.object({
-  id: z.string().uuid().optional(),
+  id: z.string().min(1).optional(),
   category: z.string().min(1, 'Danh mục không được để trống').default('chung'),
   question: z.string().min(1, 'Câu hỏi không được để trống').max(300),
   answer: z.string().min(1, 'Câu trả lời không được để trống'),
@@ -72,7 +72,7 @@ export const faqSchema = z.object({
 });
 
 export const menuItemSchema = z.object({
-  id: z.string().uuid().optional(),
+  id: z.string().min(1).optional(),
   location: z.enum(['header', 'footer']).default('header'),
   label: z.string().min(1, 'Tên menu không được để trống').max(100),
   url: z.string().min(1, 'Đường dẫn không được để trống').max(200),
@@ -82,7 +82,7 @@ export const menuItemSchema = z.object({
 });
 
 export const popupSchema = z.object({
-  id: z.string().uuid().optional(),
+  id: z.string().min(1).optional(),
   title: z.string().min(1, 'Tiêu đề popup không được để trống').max(150),
   type: z.enum(['modal', 'top_bar', 'bottom_bar']).default('modal'),
   content: z.object({
