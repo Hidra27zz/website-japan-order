@@ -13,7 +13,7 @@ interface ProductDetailPageProps {
   }>;
 }
 
-export const revalidate = 60;
+export const revalidate = 0;
 
 export async function generateMetadata({
   params,

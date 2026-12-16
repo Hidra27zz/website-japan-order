@@ -10,7 +10,7 @@ export const metadata = {
     'Giải đáp tất cả thắc mắc về nguồn gốc sản phẩm Nhật Bản, quy trình đặt hàng, phí ship bay air và thanh toán.',
 };
 
-export const revalidate = 60;
+export const revalidate = 0;
 
 export default async function PublicFaqPage() {
   const faqs = await getFaqs();

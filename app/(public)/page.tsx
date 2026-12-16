@@ -15,7 +15,7 @@ import type {
   CtaFinalContent,
 } from '@/types/cms';
 
-export const revalidate = 60;
+export const revalidate = 0;
 
 export default async function HomePage() {
   const [

@@ -3,7 +3,7 @@ import { getBatches } from '@/lib/queries';
 import { SectionHeading } from '@/components/public/SectionHeading';
 import { BatchCard } from '@/components/public/BatchCard';
 
-export const revalidate = 60;
+export const revalidate = 0;
 
 export default async function BatchesPage() {
   const allBatches = await getBatches();
