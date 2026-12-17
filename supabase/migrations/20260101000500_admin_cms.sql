@@ -83,18 +83,7 @@ ALTER TABLE public.faqs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.menu_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.popups ENABLE ROW LEVEL SECURITY;
 
--- Helper check if user is admin
-CREATE OR REPLACE FUNCTION public.is_admin()
-RETURNS BOOLEAN
-LANGUAGE sql
-SECURITY DEFINER
-STABLE
-AS $$
-  SELECT EXISTS (
-    SELECT 1 FROM public.profiles
-    WHERE id = auth.uid() AND role = 'admin'
-  );
-$$;
+-- Uses existing public.is_admin() defined in 20260101000100_rls.sql
 
 -- RLS: page_sections
 CREATE POLICY "Public read active page sections"

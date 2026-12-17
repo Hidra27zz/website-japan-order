@@ -2,7 +2,7 @@
 -- BẢNG: order_logs (Audit log lịch sử thay đổi trạng thái đơn)
 -- =====================================================
 create table if not exists public.order_logs (
-  id          uuid primary key default uuid_generate_v4(),
+  id          uuid primary key default gen_random_uuid(),
   order_id    uuid not null references public.orders(id) on delete cascade,
   action      text not null,                         -- 'create', 'update_status', 'update_deposit', 'add_note'
   old_status  text,
@@ -18,7 +18,7 @@ create index if not exists idx_order_logs_order on public.order_logs(order_id, c
 -- BẢNG: notifications (Đăng ký nhận tin đợt mới / SP mới)
 -- =====================================================
 create table if not exists public.notifications (
-  id          uuid primary key default uuid_generate_v4(),
+  id          uuid primary key default gen_random_uuid(),
   contact     text not null,                         -- SĐT / Zalo / Email
   type        text not null default 'batch_open',    -- 'batch_open' | 'product_restock'
   target_id   text,                                  -- slug hoặc id sản phẩm/đợt
@@ -32,7 +32,7 @@ create index if not exists idx_notifications_contact on public.notifications(con
 -- BẢNG: product_reviews (Đánh giá / feedback thực tế)
 -- =====================================================
 create table if not exists public.product_reviews (
-  id          uuid primary key default uuid_generate_v4(),
+  id          uuid primary key default gen_random_uuid(),
   product_id  uuid not null references public.products(id) on delete cascade,
   author_name text not null,
   rating      int not null check (rating >= 1 and rating <= 5),

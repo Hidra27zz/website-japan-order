@@ -8,7 +8,7 @@ create extension if not exists "pg_trgm";
 -- BẢNG: products (sản phẩm)
 -- =====================================================
 create table public.products (
-  id              uuid primary key default uuid_generate_v4(),
+  id              uuid primary key default gen_random_uuid(),
   slug            text not null unique,
   name            text not null,
   name_jp         text,
@@ -37,7 +37,7 @@ create index idx_products_name_trgm on public.products using gin(name gin_trgm_o
 create type batch_status as enum ('draft', 'open', 'closed', 'completed', 'cancelled');
 
 create table public.order_batches (
-  id               uuid primary key default uuid_generate_v4(),
+  id               uuid primary key default gen_random_uuid(),
   slug             text not null unique,
   title            text not null,
   description      text,
@@ -60,7 +60,7 @@ create index idx_batches_open on public.order_batches(open_at desc);
 -- BẢNG: batch_products (gán sản phẩm vào đợt)
 -- =====================================================
 create table public.batch_products (
-  id              uuid primary key default uuid_generate_v4(),
+  id              uuid primary key default gen_random_uuid(),
   batch_id        uuid not null references public.order_batches(id) on delete cascade,
   product_id      uuid not null references public.products(id) on delete cascade,
   price_jpy       int,
@@ -79,7 +79,7 @@ create index idx_batch_products_batch on public.batch_products(batch_id);
 -- BẢNG: customers (khách hàng — admin quản lý)
 -- =====================================================
 create table public.customers (
-  id              uuid primary key default uuid_generate_v4(),
+  id              uuid primary key default gen_random_uuid(),
   name            text not null,
   phone           text,
   zalo            text,
@@ -107,7 +107,7 @@ create type order_status as enum (
 );
 
 create table public.orders (
-  id              uuid primary key default uuid_generate_v4(),
+  id              uuid primary key default gen_random_uuid(),
   code            text not null unique,
   customer_id     uuid references public.customers(id) on delete set null,
   batch_id        uuid references public.order_batches(id) on delete set null,
@@ -137,7 +137,7 @@ create sequence order_code_seq start 1;
 -- BẢNG: chat_rooms & messages
 -- =====================================================
 create table public.chat_rooms (
-  id               uuid primary key default uuid_generate_v4(),
+  id               uuid primary key default gen_random_uuid(),
   guest_token      text not null unique,
   guest_name       text,
   customer_id      uuid references public.customers(id) on delete set null,
@@ -151,7 +151,7 @@ create table public.chat_rooms (
 create index idx_chat_rooms_last on public.chat_rooms(last_message_at desc) where is_archived = false;
 
 create table public.messages (
-  id              uuid primary key default uuid_generate_v4(),
+  id              uuid primary key default gen_random_uuid(),
   room_id         uuid not null references public.chat_rooms(id) on delete cascade,
   sender_type     text not null check (sender_type in ('guest', 'admin')),
   sender_name     text,
@@ -166,7 +166,7 @@ create index idx_messages_room on public.messages(room_id, created_at asc);
 -- BẢNG: contact_messages (form liên hệ)
 -- =====================================================
 create table public.contact_messages (
-  id              uuid primary key default uuid_generate_v4(),
+  id              uuid primary key default gen_random_uuid(),
   name            text not null,
   phone           text,
   email           text,
