@@ -2,6 +2,8 @@ import React from 'react';
 import { getMenuItems } from '@/lib/queries/content';
 import { MenuListEditor } from '@/components/admin/cms/MenuListEditor';
 
+export const revalidate = 0;
+
 export const metadata = {
   title: 'Quản lý Menu | MISE ADMIN',
 };

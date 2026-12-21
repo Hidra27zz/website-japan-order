@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { getOrderById } from '@/lib/queries';
 import { formatVND, formatDateTime } from '@/lib/utils';
 import { ORDER_STATUS_LABELS } from '@/lib/constants';
+import { OrderUpdatePanel } from './OrderUpdatePanel';
 
 export const revalidate = 0;
 
@@ -164,6 +165,8 @@ export default async function AdminOrderDetailPage({
               </div>
             )}
           </div>
+
+          <OrderUpdatePanel order={order} />
         </div>
       </div>
     </div>

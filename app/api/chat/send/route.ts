@@ -81,6 +81,7 @@ export async function POST(req: Request) {
 
       if (existingRoom) {
         targetRoomId = existingRoom.id;
+        // Lưu ý: Trigger trg_on_new_message tự động +1 unread khi insert vào bảng messages
         await supabaseAdmin
           .from('chat_rooms')
           .update({
@@ -88,11 +89,10 @@ export async function POST(req: Request) {
             is_archived: false,
             ...(sender_type === 'guest'
               ? {
-                  unread_for_admin: (existingRoom.unread_for_admin || 0) + 1,
+                  unread_for_guest: 0,
                   ...(resolvedSenderName ? { guest_name: resolvedSenderName } : {}),
                 }
               : {
-                  unread_for_guest: (existingRoom.unread_for_guest || 0) + 1,
                   unread_for_admin: 0,
                 }),
           })
@@ -104,8 +104,8 @@ export async function POST(req: Request) {
             guest_token,
             guest_name: resolvedSenderName || 'Khách vãng lai',
             last_message_at: now,
-            unread_for_admin: sender_type === 'guest' ? 1 : 0,
-            unread_for_guest: sender_type === 'admin' ? 1 : 0,
+            unread_for_admin: 0,
+            unread_for_guest: 0,
           })
           .select('id')
           .single();
@@ -113,27 +113,16 @@ export async function POST(req: Request) {
         targetRoomId = newRoom?.id;
       }
     } else if (targetRoomId) {
-      const { data: roomRow } = await supabaseAdmin
+      await supabaseAdmin
         .from('chat_rooms')
-        .select('id, unread_for_admin, unread_for_guest')
-        .eq('id', targetRoomId)
-        .maybeSingle();
-
-      if (roomRow) {
-        await supabaseAdmin
-          .from('chat_rooms')
-          .update({
-            last_message_at: now,
-            is_archived: false,
-            ...(sender_type === 'guest'
-              ? { unread_for_admin: (roomRow.unread_for_admin || 0) + 1 }
-              : {
-                  unread_for_guest: (roomRow.unread_for_guest || 0) + 1,
-                  unread_for_admin: 0,
-                }),
-          })
-          .eq('id', targetRoomId);
-      }
+        .update({
+          last_message_at: now,
+          is_archived: false,
+          ...(sender_type === 'guest'
+            ? { unread_for_guest: 0 }
+            : { unread_for_admin: 0 }),
+        })
+        .eq('id', targetRoomId);
     }
 
     if (!targetRoomId) {

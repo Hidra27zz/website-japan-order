@@ -6,7 +6,7 @@ import { getProducts } from '@/lib/queries';
 export const revalidate = 0;
 
 export default async function AdminProductsPage() {
-  const products = await getProducts({ limit: 100 });
+  const products = await getProducts({ limit: 200, includeInactive: true });
 
   return (
     <div className="space-y-8">

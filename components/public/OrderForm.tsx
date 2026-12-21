@@ -25,6 +25,7 @@ interface OrderFormProps {
   prefilledProduct?: Product | null;
   customer?: CustomerSession | null;
   settings?: SiteSettings | null;
+  priceMap?: Record<string, number>;
 }
 
 export function OrderForm({
@@ -33,6 +34,7 @@ export function OrderForm({
   prefilledProduct,
   customer,
   settings,
+  priceMap = {},
 }: OrderFormProps) {
   const { showToast } = useToast();
   const [customerName, setCustomerName] = useState(customer?.name || '');
@@ -54,7 +56,7 @@ export function OrderForm({
             product_id: prefilledProduct.id,
             name: prefilledProduct.name,
             qty: 1,
-            price_vnd: 500000,
+            price_vnd: priceMap[prefilledProduct.id] ?? 0,
           },
         ]
       : []
@@ -97,7 +99,7 @@ export function OrderForm({
           product_id: prod.id,
           name: prod.name,
           qty: 1,
-          price_vnd: 500000,
+          price_vnd: priceMap[prod.id] ?? 0,
         },
       ];
     });

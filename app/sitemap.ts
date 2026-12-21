@@ -1,6 +1,8 @@
 import { MetadataRoute } from 'next';
 import { getProducts, getBatches } from '@/lib/queries';
 
+export const dynamic = 'force-dynamic';
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://mise-japan.vercel.app';
 

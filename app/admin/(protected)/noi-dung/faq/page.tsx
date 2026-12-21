@@ -2,6 +2,8 @@ import React from 'react';
 import { getFaqs } from '@/lib/queries/content';
 import { FaqListEditor } from '@/components/admin/cms/FaqListEditor';
 
+export const revalidate = 0;
+
 export const metadata = {
   title: 'Quản lý FAQ | MISE ADMIN',
 };

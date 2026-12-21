@@ -2,6 +2,8 @@ import React from 'react';
 import { getAllPopups } from '@/lib/queries/content';
 import { PopupListEditor } from '@/components/admin/cms/PopupListEditor';
 
+export const revalidate = 0;
+
 export const metadata = {
   title: 'Quản lý Popup & Banner | MISE ADMIN',
 };

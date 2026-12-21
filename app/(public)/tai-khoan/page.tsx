@@ -4,6 +4,8 @@ import { getCustomerSession } from '@/lib/auth/session';
 import { getOrdersByCustomer } from '@/lib/queries';
 import { CustomerProfileManager } from '@/components/public/CustomerProfileManager';
 
+export const revalidate = 0;
+
 export const metadata = {
   title: 'Tài Khoản Khách Hàng | MISE JAPAN',
   description: 'Quản lý đơn hàng order hàng Nhật, cập nhật địa chỉ giao hàng và thông tin cá nhân.',

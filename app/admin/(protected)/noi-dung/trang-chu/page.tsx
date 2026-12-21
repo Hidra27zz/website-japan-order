@@ -9,6 +9,8 @@ import type {
   CtaFinalContent,
 } from '@/types/cms';
 
+export const revalidate = 0;
+
 export const metadata = {
   title: 'Quản lý Nội dung Trang chủ | MISE ADMIN',
 };
@@ -16,11 +18,11 @@ export const metadata = {
 export default async function AdminHomePageCms() {
   const [announcementSec, heroSec, commitmentsSec, aboutSec, ctaSec] =
     await Promise.all([
-      getPageSection<AnnouncementContent>('home', 'announcement'),
-      getPageSection<HeroContent>('home', 'hero'),
-      getPageSection<CommitmentContent>('home', 'commitments'),
-      getPageSection<AboutContent>('home', 'about_block'),
-      getPageSection<CtaFinalContent>('home', 'cta_final'),
+      getPageSection<AnnouncementContent>('home', 'announcement', true),
+      getPageSection<HeroContent>('home', 'hero', true),
+      getPageSection<CommitmentContent>('home', 'commitments', true),
+      getPageSection<AboutContent>('home', 'about_block', true),
+      getPageSection<CtaFinalContent>('home', 'cta_final', true),
     ]);
 
   return (

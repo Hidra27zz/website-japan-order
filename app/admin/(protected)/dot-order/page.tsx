@@ -7,7 +7,7 @@ import { BatchStatusBadge } from '@/components/public/BatchStatusBadge';
 export const revalidate = 0;
 
 export default async function AdminBatchesPage() {
-  const batches = await getBatches();
+  const batches = await getBatches(undefined, true);
 
   return (
     <div className="space-y-8">

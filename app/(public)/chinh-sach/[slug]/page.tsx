@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 import { getPolicyBySlug, getPolicies } from '@/lib/queries/content';
 import { HankoStamp } from '@/components/public/HankoStamp';
 
+export const revalidate = 0;
+
 interface Props {
   params: Promise<{ slug: string }>;
 }

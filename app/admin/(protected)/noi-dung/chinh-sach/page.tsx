@@ -2,6 +2,8 @@ import React from 'react';
 import { getPolicies } from '@/lib/queries/content';
 import { PolicyListEditor } from '@/components/admin/cms/PolicyListEditor';
 
+export const revalidate = 0;
+
 export const metadata = {
   title: 'Quản lý Chính sách | MISE ADMIN',
 };

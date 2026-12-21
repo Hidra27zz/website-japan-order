@@ -1,6 +1,6 @@
 import React from 'react';
 import { redirect } from 'next/navigation';
-import { getProducts, getBatches, getProductBySlug } from '@/lib/queries';
+import { getProducts, getBatches, getProductBySlug, getOpenBatchPriceMap } from '@/lib/queries';
 import { getCustomerSession } from '@/lib/auth/session';
 import { getSiteSettings } from '@/lib/settings';
 import { SectionHeading } from '@/components/public/SectionHeading';
@@ -28,11 +28,12 @@ export default async function OrderPage({ searchParams }: OrderPageProps) {
     redirect(`/dang-nhap?redirect=${encodeURIComponent(target)}`);
   }
 
-  const [products, batches, prefilledProduct, settings] = await Promise.all([
+  const [products, batches, prefilledProduct, settings, priceMap] = await Promise.all([
     getProducts({ limit: 100 }),
     getBatches('open'),
     productSlug ? getProductBySlug(productSlug) : null,
     getSiteSettings(),
+    getOpenBatchPriceMap(),
   ]);
 
   return (
@@ -50,6 +51,7 @@ export default async function OrderPage({ searchParams }: OrderPageProps) {
         prefilledProduct={prefilledProduct}
         customer={session}
         settings={settings}
+        priceMap={priceMap}
       />
     </div>
   );

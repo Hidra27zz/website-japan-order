@@ -17,6 +17,8 @@ export const ORDER_STATUS_LABELS: Record<string, { label: string; color: string 
   cancelled: { label: 'Đã huỷ', color: 'bg-rose-50 text-rose-800' },
 };
 
+export const ORDER_STATUSES: string[] = Object.keys(ORDER_STATUS_LABELS);
+
 export const BATCH_STATUS_LABELS: Record<string, { label: string; color: string }> = {
   draft: { label: 'Bản nháp', color: 'bg-stone-200 text-stone-700' },
   open: { label: 'Đang mở nhận đơn', color: 'bg-vermilion text-paper' },

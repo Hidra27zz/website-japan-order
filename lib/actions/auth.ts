@@ -4,6 +4,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
+import { supabaseAdmin } from '@/lib/supabase/admin';
 import {
   ADMIN_COOKIE_NAME,
   CUSTOMER_COOKIE_NAME,
@@ -209,16 +210,17 @@ export async function updateCustomerProfileAction(formData: FormData) {
         },
       });
 
-      // Update in profiles table if exists
-      await supabase
-        .from('profiles')
+      // Đồng bộ bảng customers theo auth_user_id (nếu đã có hồ sơ khách)
+      await supabaseAdmin
+        .from('customers')
         .update({
-          full_name: name,
+          name,
           phone,
+          zalo: phone,
           address,
           updated_at: new Date().toISOString(),
         })
-        .eq('id', session.id);
+        .eq('auth_user_id', session.id);
     }
 
     // Luôn cập nhật session cookie
