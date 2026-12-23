@@ -1,7 +1,8 @@
 import fs from 'fs';
 import path from 'path';
-import { supabaseAdmin } from '@/lib/supabase/admin';
-import { isSupabaseConfigured } from '@/lib/auth/session';
+import { getAdminDbClient } from '@/lib/supabase/admin';
+import { createClient } from '@/lib/supabase/server';
+import { isSupabaseConfigured, isVercelWithoutSupabase } from '@/lib/auth/session';
 
 export interface SiteSettings {
   storeName: string;
@@ -68,7 +69,8 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   // 1. Thử lấy từ Supabase nếu đã kết nối
   if (isSupabaseConfigured()) {
     try {
-      const { data } = await supabaseAdmin
+      const supabase = await createClient();
+      const { data } = await supabase
         .from('site_settings')
         .select('value')
         .eq('key', 'site_custom_content')
@@ -97,13 +99,30 @@ export async function getSiteSettings(): Promise<SiteSettings> {
 }
 
 export async function saveSiteSettings(newSettings: Partial<SiteSettings>): Promise<SiteSettings> {
+  if (isVercelWithoutSupabase()) {
+    throw new Error(
+      'Chưa cấu hình biến môi trường Supabase trên Vercel (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY).'
+    );
+  }
+
   const current = await getSiteSettings();
   const merged: SiteSettings = {
     ...current,
     ...newSettings,
   };
 
-  // 1. Lưu vào file cục bộ
+  if (isSupabaseConfigured()) {
+    const db = await getAdminDbClient();
+    const { error } = await db.from('site_settings').upsert({
+      key: 'site_custom_content',
+      value: merged,
+      updated_at: new Date().toISOString(),
+    });
+    if (error) throw new Error(error.message);
+    return merged;
+  }
+
+  // Lưu vào file cục bộ khi chạy dev local chưa có Supabase
   try {
     const dataDir = path.dirname(SETTINGS_FILE);
     if (!fs.existsSync(dataDir)) {
@@ -112,19 +131,6 @@ export async function saveSiteSettings(newSettings: Partial<SiteSettings>): Prom
     fs.writeFileSync(SETTINGS_FILE, JSON.stringify(merged, null, 2), 'utf-8');
   } catch (err) {
     console.error('Lỗi khi ghi file settings.json:', err);
-  }
-
-  // 2. Lưu vào Supabase nếu có
-  if (isSupabaseConfigured()) {
-    try {
-      await supabaseAdmin.from('site_settings').upsert({
-        key: 'site_custom_content',
-        value: merged,
-        updated_at: new Date().toISOString(),
-      });
-    } catch (err) {
-      console.error('Lỗi khi lưu settings vào Supabase:', err);
-    }
   }
 
   return merged;

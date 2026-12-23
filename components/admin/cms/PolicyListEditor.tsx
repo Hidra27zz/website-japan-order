@@ -1,11 +1,16 @@
 'use client';
 
-import React, { useState, useTransition } from 'react';
+import React, { useEffect, useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
 import { upsertPolicyAction, deletePolicyAction } from '@/lib/actions/content';
 import type { Policy } from '@/types/cms';
 
 export function PolicyListEditor({ initialPolicies }: { initialPolicies: Policy[] }) {
+  const router = useRouter();
   const [policies, setPolicies] = useState<Policy[]>(initialPolicies);
+  useEffect(() => {
+    setPolicies(initialPolicies);
+  }, [initialPolicies]);
   const [editingPolicy, setEditingPolicy] = useState<Policy | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -40,6 +45,7 @@ export function PolicyListEditor({ initialPolicies }: { initialPolicies: Policy[
         setPolicies(policies.filter((p) => p.id !== id));
         if (editingPolicy?.id === id) setEditingPolicy(null);
         setMessage({ type: 'success', text: `Đã xoá chính sách "${title}".` });
+        router.refresh();
       } else {
         setMessage({ type: 'error', text: res.error || 'Có lỗi khi xoá.' });
       }
@@ -53,44 +59,18 @@ export function PolicyListEditor({ initialPolicies }: { initialPolicies: Policy[
     const formData = new FormData(e.currentTarget);
     startTransition(async () => {
       const res = await upsertPolicyAction(formData);
-      if (res.ok) {
+      if (res.ok && res.data) {
         setMessage({ type: 'success', text: 'Đã lưu chính sách thành công!' });
-        // Refresh local list
-        const updatedSlug = (formData.get('slug') as string).trim().toLowerCase();
-        const updatedTitle = (formData.get('title') as string).trim();
-        const updatedMarkdown = (formData.get('content_markdown') as string).trim();
-        const updatedIsActive = formData.get('is_active') === 'true';
-
+        const saved = res.data;
         if (isCreating) {
-          const newP: Policy = {
-            id: `pol-${updatedSlug}-${Date.now()}`,
-            slug: updatedSlug,
-            title: updatedTitle,
-            content_markdown: updatedMarkdown,
-            is_active: updatedIsActive,
-            display_order: parseInt(formData.get('display_order') as string, 10) || 0,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          };
-          setPolicies([...policies, newP]);
+          setPolicies([...policies, saved]);
         } else {
-          setPolicies(
-            policies.map((p) =>
-              p.id === editingPolicy.id
-                ? {
-                    ...p,
-                    slug: updatedSlug,
-                    title: updatedTitle,
-                    content_markdown: updatedMarkdown,
-                    is_active: updatedIsActive,
-                  }
-                : p
-            )
-          );
+          setPolicies(policies.map((p) => (p.id === editingPolicy.id ? saved : p)));
         }
         setEditingPolicy(null);
         setIsCreating(false);
-      } else {
+        router.refresh();
+      } else if (!res.ok) {
         setMessage({ type: 'error', text: res.error || 'Có lỗi khi lưu.' });
       }
     });

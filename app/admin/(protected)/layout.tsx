@@ -1,7 +1,8 @@
 import React from 'react';
 import { redirect } from 'next/navigation';
 import { AdminSidebar } from '@/components/admin/Sidebar';
-import { getAdminSession } from '@/lib/auth/session';
+import { getAdminSession, isSupabaseConfigured } from '@/lib/auth/session';
+import { hasServiceRoleKey } from '@/lib/supabase/admin';
 
 export default async function ProtectedAdminLayout({
   children,
@@ -22,10 +23,34 @@ export default async function ProtectedAdminLayout({
             Hệ Thống Quản Lý Order Bay Nhật Bản
           </div>
           <div className="flex items-center gap-3 text-xs">
-            <span className="h-2 w-2 rounded-full bg-success" />
+            <span
+              className={`h-2 w-2 rounded-full ${
+                isSupabaseConfigured() ? 'bg-success' : 'bg-amber-500'
+              }`}
+            />
             <span className="text-ink font-medium">{adminSession.email}</span>
           </div>
         </header>
+
+        {!isSupabaseConfigured() && (
+          <div className="mx-8 mt-6 p-4 bg-amber-50 border border-amber-300 text-amber-900 text-xs space-y-1">
+            <p className="font-semibold uppercase tracking-wider">
+              ⚠ Chưa kết nối Database Supabase trên môi trường này
+            </p>
+            <p>
+              Nếu bạn đang chạy trên <strong>Vercel</strong>, hãy vào{' '}
+              <strong>Vercel → Settings → Environment Variables</strong> thêm đủ 3 biến{' '}
+              <code>NEXT_PUBLIC_SUPABASE_URL</code>, <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>,{' '}
+              <code>SUPABASE_SERVICE_ROLE_KEY</code> rồi bấm <strong>Redeploy</strong> để lưu dữ liệu thật.
+            </p>
+          </div>
+        )}
+
+        {isSupabaseConfigured() && !hasServiceRoleKey() && (
+          <div className="mx-8 mt-6 p-3 bg-amber-50 border border-amber-200 text-amber-900 text-xs">
+            Lưu ý: Thiếu biến <code>SUPABASE_SERVICE_ROLE_KEY</code> trên môi trường này (hệ thống đang tự động dùng phiên JWT Admin để ghi dữ liệu).
+          </div>
+        )}
 
         <main className="p-8 flex-1 overflow-y-auto">{children}</main>
       </div>

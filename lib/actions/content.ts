@@ -1,19 +1,25 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { supabaseAdmin } from '@/lib/supabase/admin';
-import { getAdminSession, isSupabaseConfigured } from '@/lib/auth/session';
+import { getAdminDbClient } from '@/lib/supabase/admin';
+import { getAdminSession, isSupabaseConfigured, isVercelWithoutSupabase } from '@/lib/auth/session';
 import { getLocalCmsData, saveLocalCmsData } from '@/lib/cms';
 import type { PageSection, Policy, Faq, MenuItem, Popup } from '@/types/cms';
 
-type ActionResult = { ok: true } | { ok: false; error: string };
+type ActionResult<T = unknown> = { ok: true; data?: T } | { ok: false; error: string };
 
-const UNAUTHORIZED: ActionResult = {
+const UNAUTHORIZED: ActionResult<never> = {
   ok: false,
   error: 'Bạn không có quyền thực hiện thao tác này.',
 };
 
-function fail(err: unknown, fallback: string): ActionResult {
+const VERCEL_MISSING_DB: ActionResult<never> = {
+  ok: false,
+  error:
+    'Chưa cấu hình biến môi trường Supabase trên Vercel (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY). Vui lòng thêm trong Vercel → Settings → Environment Variables và Redeploy.',
+};
+
+function fail(err: unknown, fallback: string): ActionResult<never> {
   const msg = err instanceof Error ? err.message : fallback;
   return { ok: false, error: msg };
 }
@@ -38,13 +44,15 @@ export async function updatePageSectionAction(params: {
 }): Promise<ActionResult> {
   const admin = await getAdminSession();
   if (!admin) return UNAUTHORIZED;
+  if (isVercelWithoutSupabase()) return VERCEL_MISSING_DB;
 
   try {
     const { page, section_key, title, content, is_active = true } = params;
     const now = new Date().toISOString();
 
     if (isSupabaseConfigured()) {
-      const { data: existing, error: readErr } = await supabaseAdmin
+      const db = await getAdminDbClient();
+      const { data: existing, error: readErr } = await db
         .from('page_sections')
         .select('id, content')
         .eq('page', page)
@@ -53,13 +61,13 @@ export async function updatePageSectionAction(params: {
       if (readErr) return { ok: false, error: readErr.message };
 
       if (existing) {
-        await supabaseAdmin.from('page_section_versions').insert({
+        await db.from('page_section_versions').insert({
           section_id: existing.id,
           content: existing.content,
           created_by: admin.id,
         });
 
-        const { error } = await supabaseAdmin
+        const { error } = await db
           .from('page_sections')
           .update({
             ...(title !== undefined ? { title: title || null } : {}),
@@ -71,7 +79,7 @@ export async function updatePageSectionAction(params: {
           .eq('id', existing.id);
         if (error) return { ok: false, error: error.message };
       } else {
-        const { error } = await supabaseAdmin.from('page_sections').insert({
+        const { error } = await db.from('page_sections').insert({
           page,
           section_key,
           title: title || null,
@@ -120,8 +128,9 @@ export async function updatePageSectionAction(params: {
 }
 
 // 2. UPSERT POLICY
-export async function upsertPolicyAction(formData: FormData): Promise<ActionResult> {
+export async function upsertPolicyAction(formData: FormData): Promise<ActionResult<Policy>> {
   if (!(await getAdminSession())) return UNAUTHORIZED;
+  if (isVercelWithoutSupabase()) return VERCEL_MISSING_DB;
 
   try {
     const id = optionalId(formData);
@@ -142,28 +151,36 @@ export async function upsertPolicyAction(formData: FormData): Promise<ActionResu
     const payload = { slug, title, content_markdown, is_active, display_order, updated_at: now };
 
     if (isSupabaseConfigured()) {
-      const { error } = id
-        ? await supabaseAdmin.from('policies').update(payload).eq('id', id)
-        : await supabaseAdmin.from('policies').insert(payload);
+      const db = await getAdminDbClient();
+      const { data, error } = id
+        ? await db.from('policies').update(payload).eq('id', id).select().single()
+        : await db.from('policies').insert(payload).select().single();
       if (error) {
         if (error.code === '23505') return { ok: false, error: 'Slug chính sách đã tồn tại.' };
         return { ok: false, error: error.message };
       }
-    } else {
-      const local = getLocalCmsData();
-      if (id) {
-        const idx = local.policies.findIndex((p) => p.id === id);
-        if (idx >= 0) local.policies[idx] = { ...local.policies[idx], ...payload };
-      } else {
-        const newPolicy: Policy = { id: `pol-${slug}-${Date.now()}`, ...payload, created_at: now };
-        local.policies.push(newPolicy);
-      }
-      saveLocalCmsData({ policies: local.policies });
+      revalidatePath('/', 'layout');
+      revalidatePath('/admin/noi-dung/chinh-sach');
+      return { ok: true, data: data as Policy };
     }
+
+    const local = getLocalCmsData();
+    let saved: Policy;
+    if (id) {
+      const idx = local.policies.findIndex((p) => p.id === id);
+      saved = idx >= 0
+        ? { ...local.policies[idx], ...payload }
+        : { id, ...payload, created_at: now };
+      if (idx >= 0) local.policies[idx] = saved;
+    } else {
+      saved = { id: `pol-${slug}-${Date.now()}`, ...payload, created_at: now };
+      local.policies.push(saved);
+    }
+    saveLocalCmsData({ policies: local.policies });
 
     revalidatePath('/', 'layout');
     revalidatePath('/admin/noi-dung/chinh-sach');
-    return { ok: true };
+    return { ok: true, data: saved };
   } catch (err) {
     return fail(err, 'Lỗi cập nhật chính sách');
   }
@@ -172,10 +189,12 @@ export async function upsertPolicyAction(formData: FormData): Promise<ActionResu
 // 3. DELETE POLICY
 export async function deletePolicyAction(id: string): Promise<ActionResult> {
   if (!(await getAdminSession())) return UNAUTHORIZED;
+  if (isVercelWithoutSupabase()) return VERCEL_MISSING_DB;
 
   try {
     if (isSupabaseConfigured()) {
-      const { error } = await supabaseAdmin.from('policies').delete().eq('id', id);
+      const db = await getAdminDbClient();
+      const { error } = await db.from('policies').delete().eq('id', id);
       if (error) return { ok: false, error: error.message };
     } else {
       const local = getLocalCmsData();
@@ -192,8 +211,9 @@ export async function deletePolicyAction(id: string): Promise<ActionResult> {
 }
 
 // 4. UPSERT FAQ
-export async function upsertFaqAction(formData: FormData): Promise<ActionResult> {
+export async function upsertFaqAction(formData: FormData): Promise<ActionResult<Faq>> {
   if (!(await getAdminSession())) return UNAUTHORIZED;
+  if (isVercelWithoutSupabase()) return VERCEL_MISSING_DB;
 
   try {
     const id = optionalId(formData);
@@ -211,25 +231,34 @@ export async function upsertFaqAction(formData: FormData): Promise<ActionResult>
     const payload = { category, question, answer, display_order, is_active, updated_at: now };
 
     if (isSupabaseConfigured()) {
-      const { error } = id
-        ? await supabaseAdmin.from('faqs').update(payload).eq('id', id)
-        : await supabaseAdmin.from('faqs').insert(payload);
+      const db = await getAdminDbClient();
+      const { data, error } = id
+        ? await db.from('faqs').update(payload).eq('id', id).select().single()
+        : await db.from('faqs').insert(payload).select().single();
       if (error) return { ok: false, error: error.message };
-    } else {
-      const local = getLocalCmsData();
-      if (id) {
-        const idx = local.faqs.findIndex((f) => f.id === id);
-        if (idx >= 0) local.faqs[idx] = { ...local.faqs[idx], ...payload };
-      } else {
-        const newFaq: Faq = { id: `faq-${Date.now()}`, ...payload, created_at: now };
-        local.faqs.push(newFaq);
-      }
-      saveLocalCmsData({ faqs: local.faqs });
+
+      revalidatePath('/faq');
+      revalidatePath('/admin/noi-dung/faq');
+      return { ok: true, data: data as Faq };
     }
+
+    const local = getLocalCmsData();
+    let saved: Faq;
+    if (id) {
+      const idx = local.faqs.findIndex((f) => f.id === id);
+      saved = idx >= 0
+        ? { ...local.faqs[idx], ...payload }
+        : { id, ...payload, created_at: now };
+      if (idx >= 0) local.faqs[idx] = saved;
+    } else {
+      saved = { id: `faq-${Date.now()}`, ...payload, created_at: now };
+      local.faqs.push(saved);
+    }
+    saveLocalCmsData({ faqs: local.faqs });
 
     revalidatePath('/faq');
     revalidatePath('/admin/noi-dung/faq');
-    return { ok: true };
+    return { ok: true, data: saved };
   } catch (err) {
     return fail(err, 'Lỗi cập nhật FAQ');
   }
@@ -238,10 +267,12 @@ export async function upsertFaqAction(formData: FormData): Promise<ActionResult>
 // 5. DELETE FAQ
 export async function deleteFaqAction(id: string): Promise<ActionResult> {
   if (!(await getAdminSession())) return UNAUTHORIZED;
+  if (isVercelWithoutSupabase()) return VERCEL_MISSING_DB;
 
   try {
     if (isSupabaseConfigured()) {
-      const { error } = await supabaseAdmin.from('faqs').delete().eq('id', id);
+      const db = await getAdminDbClient();
+      const { error } = await db.from('faqs').delete().eq('id', id);
       if (error) return { ok: false, error: error.message };
     } else {
       const local = getLocalCmsData();
@@ -258,8 +289,9 @@ export async function deleteFaqAction(id: string): Promise<ActionResult> {
 }
 
 // 6. UPSERT MENU ITEM
-export async function upsertMenuItemAction(formData: FormData): Promise<ActionResult> {
+export async function upsertMenuItemAction(formData: FormData): Promise<ActionResult<MenuItem>> {
   if (!(await getAdminSession())) return UNAUTHORIZED;
+  if (isVercelWithoutSupabase()) return VERCEL_MISSING_DB;
 
   try {
     const id = optionalId(formData);
@@ -278,24 +310,32 @@ export async function upsertMenuItemAction(formData: FormData): Promise<ActionRe
     const payload = { location, label, url, target, display_order, is_active };
 
     if (isSupabaseConfigured()) {
-      const { error } = id
-        ? await supabaseAdmin.from('menu_items').update(payload).eq('id', id)
-        : await supabaseAdmin.from('menu_items').insert(payload);
+      const db = await getAdminDbClient();
+      const { data, error } = id
+        ? await db.from('menu_items').update(payload).eq('id', id).select().single()
+        : await db.from('menu_items').insert(payload).select().single();
       if (error) return { ok: false, error: error.message };
-    } else {
-      const local = getLocalCmsData();
-      if (id) {
-        const idx = local.menu_items.findIndex((m) => m.id === id);
-        if (idx >= 0) local.menu_items[idx] = { ...local.menu_items[idx], ...payload };
-      } else {
-        const newItem: MenuItem = { id: `menu-${Date.now()}`, ...payload, created_at: now };
-        local.menu_items.push(newItem);
-      }
-      saveLocalCmsData({ menu_items: local.menu_items });
+
+      revalidatePath('/', 'layout');
+      return { ok: true, data: data as MenuItem };
     }
 
+    const local = getLocalCmsData();
+    let saved: MenuItem;
+    if (id) {
+      const idx = local.menu_items.findIndex((m) => m.id === id);
+      saved = idx >= 0
+        ? { ...local.menu_items[idx], ...payload }
+        : { id, ...payload, created_at: now };
+      if (idx >= 0) local.menu_items[idx] = saved;
+    } else {
+      saved = { id: `menu-${Date.now()}`, ...payload, created_at: now };
+      local.menu_items.push(saved);
+    }
+    saveLocalCmsData({ menu_items: local.menu_items });
+
     revalidatePath('/', 'layout');
-    return { ok: true };
+    return { ok: true, data: saved };
   } catch (err) {
     return fail(err, 'Lỗi cập nhật menu');
   }
@@ -304,10 +344,12 @@ export async function upsertMenuItemAction(formData: FormData): Promise<ActionRe
 // 7. DELETE MENU ITEM
 export async function deleteMenuItemAction(id: string): Promise<ActionResult> {
   if (!(await getAdminSession())) return UNAUTHORIZED;
+  if (isVercelWithoutSupabase()) return VERCEL_MISSING_DB;
 
   try {
     if (isSupabaseConfigured()) {
-      const { error } = await supabaseAdmin.from('menu_items').delete().eq('id', id);
+      const db = await getAdminDbClient();
+      const { error } = await db.from('menu_items').delete().eq('id', id);
       if (error) return { ok: false, error: error.message };
     } else {
       const local = getLocalCmsData();
@@ -323,8 +365,9 @@ export async function deleteMenuItemAction(id: string): Promise<ActionResult> {
 }
 
 // 8. UPSERT POPUP
-export async function upsertPopupAction(formData: FormData): Promise<ActionResult> {
+export async function upsertPopupAction(formData: FormData): Promise<ActionResult<Popup>> {
   if (!(await getAdminSession())) return UNAUTHORIZED;
+  if (isVercelWithoutSupabase()) return VERCEL_MISSING_DB;
 
   try {
     const id = optionalId(formData);
@@ -349,24 +392,32 @@ export async function upsertPopupAction(formData: FormData): Promise<ActionResul
     const payload = { title, type, content, is_active, frequency, start_date, end_date, updated_at: now };
 
     if (isSupabaseConfigured()) {
-      const { error } = id
-        ? await supabaseAdmin.from('popups').update(payload).eq('id', id)
-        : await supabaseAdmin.from('popups').insert(payload);
+      const db = await getAdminDbClient();
+      const { data, error } = id
+        ? await db.from('popups').update(payload).eq('id', id).select().single()
+        : await db.from('popups').insert(payload).select().single();
       if (error) return { ok: false, error: error.message };
-    } else {
-      const local = getLocalCmsData();
-      if (id) {
-        const idx = local.popups.findIndex((p) => p.id === id);
-        if (idx >= 0) local.popups[idx] = { ...local.popups[idx], ...payload };
-      } else {
-        const newPopup: Popup = { id: `pop-${Date.now()}`, ...payload, created_at: now };
-        local.popups.push(newPopup);
-      }
-      saveLocalCmsData({ popups: local.popups });
+
+      revalidatePath('/', 'layout');
+      return { ok: true, data: data as Popup };
     }
 
+    const local = getLocalCmsData();
+    let saved: Popup;
+    if (id) {
+      const idx = local.popups.findIndex((p) => p.id === id);
+      saved = idx >= 0
+        ? { ...local.popups[idx], ...payload }
+        : { id, ...payload, created_at: now };
+      if (idx >= 0) local.popups[idx] = saved;
+    } else {
+      saved = { id: `pop-${Date.now()}`, ...payload, created_at: now };
+      local.popups.push(saved);
+    }
+    saveLocalCmsData({ popups: local.popups });
+
     revalidatePath('/', 'layout');
-    return { ok: true };
+    return { ok: true, data: saved };
   } catch (err) {
     return fail(err, 'Lỗi cập nhật popup');
   }
@@ -375,11 +426,13 @@ export async function upsertPopupAction(formData: FormData): Promise<ActionResul
 // 9. TOGGLE POPUP ACTIVE
 export async function togglePopupAction(id: string, is_active: boolean): Promise<ActionResult> {
   if (!(await getAdminSession())) return UNAUTHORIZED;
+  if (isVercelWithoutSupabase()) return VERCEL_MISSING_DB;
 
   try {
     const updated_at = new Date().toISOString();
     if (isSupabaseConfigured()) {
-      const { error } = await supabaseAdmin.from('popups').update({ is_active, updated_at }).eq('id', id);
+      const db = await getAdminDbClient();
+      const { error } = await db.from('popups').update({ is_active, updated_at }).eq('id', id);
       if (error) return { ok: false, error: error.message };
     } else {
       const local = getLocalCmsData();
@@ -401,10 +454,12 @@ export async function togglePopupAction(id: string, is_active: boolean): Promise
 // 10. DELETE POPUP
 export async function deletePopupAction(id: string): Promise<ActionResult> {
   if (!(await getAdminSession())) return UNAUTHORIZED;
+  if (isVercelWithoutSupabase()) return VERCEL_MISSING_DB;
 
   try {
     if (isSupabaseConfigured()) {
-      const { error } = await supabaseAdmin.from('popups').delete().eq('id', id);
+      const db = await getAdminDbClient();
+      const { error } = await db.from('popups').delete().eq('id', id);
       if (error) return { ok: false, error: error.message };
     } else {
       const local = getLocalCmsData();

@@ -68,6 +68,7 @@ export default function AdminNewProductPage() {
 
     if (res.ok) {
       setPendingToast('Đã thêm sản phẩm mới thành công!', 'success');
+      router.refresh();
       router.push('/admin/san-pham');
     } else {
       const err = res.error || 'Lỗi khi lưu sản phẩm';

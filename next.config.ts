@@ -83,6 +83,11 @@ const nextConfig: NextConfig = {
 
   // ─── Experimental (Next 15) ───────────────────────────────────────────────
   experimental: {
+    // Tắt cache tạm ở client router cho dynamic pages để Admin/Public luôn thấy dữ liệu mới ngay sau khi lưu
+    staleTimes: {
+      dynamic: 0,
+      static: 30,
+    },
     // Optimize package imports — giảm bundle size
     optimizePackageImports: [
       'react-icons',

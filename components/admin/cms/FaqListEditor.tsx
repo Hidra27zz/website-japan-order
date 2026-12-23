@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useTransition } from 'react';
+import React, { useEffect, useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
 import { upsertFaqAction, deleteFaqAction } from '@/lib/actions/content';
 import type { Faq } from '@/types/cms';
 
@@ -12,7 +13,11 @@ const CATEGORIES = [
 ];
 
 export function FaqListEditor({ initialFaqs }: { initialFaqs: Faq[] }) {
+  const router = useRouter();
   const [faqs, setFaqs] = useState<Faq[]>(initialFaqs);
+  useEffect(() => {
+    setFaqs(initialFaqs);
+  }, [initialFaqs]);
   const [editingFaq, setEditingFaq] = useState<Faq | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -53,6 +58,7 @@ export function FaqListEditor({ initialFaqs }: { initialFaqs: Faq[] }) {
         setFaqs(faqs.filter((f) => f.id !== id));
         if (editingFaq?.id === id) setEditingFaq(null);
         setMessage({ type: 'success', text: 'Đã xoá câu hỏi thành công.' });
+        router.refresh();
       } else {
         setMessage({ type: 'error', text: res.error || 'Lỗi khi xoá.' });
       }
@@ -64,37 +70,18 @@ export function FaqListEditor({ initialFaqs }: { initialFaqs: Faq[] }) {
     const formData = new FormData(e.currentTarget);
     startTransition(async () => {
       const res = await upsertFaqAction(formData);
-      if (res.ok) {
+      if (res.ok && res.data) {
         setMessage({ type: 'success', text: 'Đã lưu câu hỏi thành công!' });
-        const category = formData.get('category') as string;
-        const question = formData.get('question') as string;
-        const answer = formData.get('answer') as string;
-        const is_active = formData.get('is_active') === 'true';
-
+        const saved = res.data;
         if (isCreating) {
-          const newFaq: Faq = {
-            id: `faq-${Date.now()}`,
-            category,
-            question,
-            answer,
-            display_order: parseInt(formData.get('display_order') as string, 10) || 0,
-            is_active,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          };
-          setFaqs([...faqs, newFaq]);
+          setFaqs([...faqs, saved]);
         } else if (editingFaq) {
-          setFaqs(
-            faqs.map((f) =>
-              f.id === editingFaq.id
-                ? { ...f, category, question, answer, is_active }
-                : f
-            )
-          );
+          setFaqs(faqs.map((f) => (f.id === editingFaq.id ? saved : f)));
         }
         setEditingFaq(null);
         setIsCreating(false);
-      } else {
+        router.refresh();
+      } else if (!res.ok) {
         setMessage({ type: 'error', text: res.error || 'Lỗi khi lưu.' });
       }
     });

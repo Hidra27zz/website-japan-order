@@ -45,8 +45,8 @@ export default function AdminNewBatchPage() {
     setIsSubmitting(false);
     if (res.ok) {
       setPendingToast('Đã tạo đợt gom hàng mới thành công!', 'success');
-      router.push('/admin/dot-order');
       router.refresh();
+      router.push('/admin/dot-order');
     } else {
       const err = res.error || 'Không thể lưu đợt order';
       setErrorMsg(err);

@@ -1,11 +1,16 @@
 'use client';
 
-import React, { useState, useTransition } from 'react';
+import React, { useEffect, useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
 import { upsertMenuItemAction, deleteMenuItemAction } from '@/lib/actions/content';
 import type { MenuItem } from '@/types/cms';
 
 export function MenuListEditor({ initialItems }: { initialItems: MenuItem[] }) {
+  const router = useRouter();
   const [items, setItems] = useState<MenuItem[]>(initialItems);
+  useEffect(() => {
+    setItems(initialItems);
+  }, [initialItems]);
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [location, setLocation] = useState<'header' | 'footer'>('header');
@@ -43,6 +48,7 @@ export function MenuListEditor({ initialItems }: { initialItems: MenuItem[] }) {
         setItems(items.filter((m) => m.id !== id));
         if (editingItem?.id === id) setEditingItem(null);
         setMessage({ type: 'success', text: `Đã xoá menu "${label}".` });
+        router.refresh();
       } else {
         setMessage({ type: 'error', text: res.error || 'Lỗi khi xoá.' });
       }
@@ -54,38 +60,18 @@ export function MenuListEditor({ initialItems }: { initialItems: MenuItem[] }) {
     const formData = new FormData(e.currentTarget);
     startTransition(async () => {
       const res = await upsertMenuItemAction(formData);
-      if (res.ok) {
+      if (res.ok && res.data) {
         setMessage({ type: 'success', text: 'Đã lưu menu thành công!' });
-        const label = formData.get('label') as string;
-        const url = formData.get('url') as string;
-        const target = formData.get('target') as '_self' | '_blank';
-        const display_order = parseInt(formData.get('display_order') as string, 10) || 0;
-        const is_active = formData.get('is_active') === 'true';
-
+        const saved = res.data;
         if (isCreating) {
-          const newItem: MenuItem = {
-            id: `menu-${Date.now()}`,
-            location,
-            label,
-            url,
-            target,
-            display_order,
-            is_active,
-            created_at: new Date().toISOString(),
-          };
-          setItems([...items, newItem]);
+          setItems([...items, saved]);
         } else if (editingItem) {
-          setItems(
-            items.map((m) =>
-              m.id === editingItem.id
-                ? { ...m, label, url, target, display_order, is_active }
-                : m
-            )
-          );
+          setItems(items.map((m) => (m.id === editingItem.id ? saved : m)));
         }
         setEditingItem(null);
         setIsCreating(false);
-      } else {
+        router.refresh();
+      } else if (!res.ok) {
         setMessage({ type: 'error', text: res.error || 'Lỗi khi lưu.' });
       }
     });

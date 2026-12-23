@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { upsertBatchAction } from '@/lib/actions/admin';
+import { upsertBatchAction, deleteBatchAction } from '@/lib/actions/admin';
 import { useToast } from '@/components/ui/ToastProvider';
 import type { OrderBatch, BatchStatus } from '@/types';
 
@@ -16,7 +16,8 @@ function toDatetimeLocal(iso?: string | null): string {
 
 export function EditBatchForm({ batch }: { batch: OrderBatch }) {
   const router = useRouter();
-  const { showToast } = useToast();
+  const { setPendingToast, showToast } = useToast();
+  const [deleting, setDeleting] = useState(false);
   const [title, setTitle] = useState(batch.title);
   const [description, setDescription] = useState(batch.description || '');
   const [coverImage, setCoverImage] = useState(batch.cover_image || '');
@@ -175,10 +176,31 @@ export function EditBatchForm({ batch }: { batch: OrderBatch }) {
         />
       </div>
 
-      <div className="pt-2 flex justify-end">
+      <div className="pt-2 flex items-center justify-between gap-4">
+        <button
+          type="button"
+          disabled={deleting || saving}
+          onClick={async () => {
+            if (!confirm(`Xoá đợt gom hàng "${batch.title}"?`)) return;
+            setDeleting(true);
+            const res = await deleteBatchAction(batch.id);
+            setDeleting(false);
+            if (res.ok) {
+              setPendingToast('Đã xoá đợt gom hàng.', 'info');
+              router.refresh();
+              router.push('/admin/dot-order');
+            } else {
+              showToast(res.error || 'Không thể xoá đợt gom.', 'error');
+            }
+          }}
+          className="px-4 py-2.5 border border-rose-300 text-rose-700 text-xs uppercase tracking-widest font-medium hover:bg-rose-50 disabled:opacity-50 transition-colors"
+        >
+          {deleting ? 'Đang xoá...' : 'Xoá đợt gom'}
+        </button>
+
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || deleting}
           className="px-6 py-2.5 bg-ink text-paper text-xs uppercase tracking-widest font-medium hover:bg-vermilion transition-colors disabled:opacity-50"
         >
           {saving ? 'Đang lưu...' : 'Lưu thay đổi đợt gom'}

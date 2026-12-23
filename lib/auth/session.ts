@@ -25,6 +25,10 @@ export function isSupabaseConfigured(): boolean {
   return Boolean(url && key && url.startsWith('http') && !url.includes('placeholder'));
 }
 
+export function isVercelWithoutSupabase(): boolean {
+  return Boolean(process.env.VERCEL) && !isSupabaseConfigured();
+}
+
 export const getAdminSession = cache(async (): Promise<AdminSession | null> => {
   if (isSupabaseConfigured()) {
     try {

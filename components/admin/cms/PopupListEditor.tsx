@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useTransition } from 'react';
+import React, { useEffect, useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   upsertPopupAction,
   togglePopupAction,
@@ -9,7 +10,11 @@ import {
 import type { Popup } from '@/types/cms';
 
 export function PopupListEditor({ initialPopups }: { initialPopups: Popup[] }) {
+  const router = useRouter();
   const [popups, setPopups] = useState<Popup[]>(initialPopups);
+  useEffect(() => {
+    setPopups(initialPopups);
+  }, [initialPopups]);
   const [editingPopup, setEditingPopup] = useState<Popup | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -52,6 +57,7 @@ export function PopupListEditor({ initialPopups }: { initialPopups: Popup[] }) {
           popups.map((p) => (p.id === id ? { ...p, is_active: !current } : p))
         );
         setMessage({ type: 'success', text: 'Đã cập nhật trạng thái hiển thị.' });
+        router.refresh();
       } else {
         setMessage({ type: 'error', text: res.error || 'Lỗi cập nhật.' });
       }
@@ -66,6 +72,7 @@ export function PopupListEditor({ initialPopups }: { initialPopups: Popup[] }) {
         setPopups(popups.filter((p) => p.id !== id));
         if (editingPopup?.id === id) setEditingPopup(null);
         setMessage({ type: 'success', text: `Đã xoá thông báo "${title}".` });
+        router.refresh();
       } else {
         setMessage({ type: 'error', text: res.error || 'Lỗi khi xoá.' });
       }
@@ -77,50 +84,18 @@ export function PopupListEditor({ initialPopups }: { initialPopups: Popup[] }) {
     const formData = new FormData(e.currentTarget);
     startTransition(async () => {
       const res = await upsertPopupAction(formData);
-      if (res.ok) {
+      if (res.ok && res.data) {
         setMessage({ type: 'success', text: 'Đã lưu thông báo thành công!' });
-        const title = formData.get('title') as string;
-        const type = formData.get('type') as 'modal' | 'top_bar' | 'bottom_bar';
-        const msg = formData.get('message') as string;
-        const image_url = (formData.get('image_url') as string) || '';
-        const button_text = (formData.get('button_text') as string) || '';
-        const button_url = (formData.get('button_url') as string) || '';
-        const is_active = formData.get('is_active') === 'true';
-        const frequency = formData.get('frequency') as 'once' | 'every_session' | 'always';
-
+        const saved = res.data;
         if (isCreating) {
-          const newP: Popup = {
-            id: `pop-${Date.now()}`,
-            title,
-            type,
-            content: { message: msg, image_url, button_text, button_url },
-            is_active,
-            frequency,
-            start_date: null,
-            end_date: null,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          };
-          setPopups([newP, ...popups]);
+          setPopups([saved, ...popups]);
         } else if (editingPopup) {
-          setPopups(
-            popups.map((p) =>
-              p.id === editingPopup.id
-                ? {
-                    ...p,
-                    title,
-                    type,
-                    content: { message: msg, image_url, button_text, button_url },
-                    is_active,
-                    frequency,
-                  }
-                : p
-            )
-          );
+          setPopups(popups.map((p) => (p.id === editingPopup.id ? saved : p)));
         }
         setEditingPopup(null);
         setIsCreating(false);
-      } else {
+        router.refresh();
+      } else if (!res.ok) {
         setMessage({ type: 'error', text: res.error || 'Lỗi khi lưu.' });
       }
     });

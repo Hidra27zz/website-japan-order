@@ -1,6 +1,6 @@
 import { cache } from 'react';
 import { createClient } from '@/lib/supabase/server';
-import { supabaseAdmin } from '@/lib/supabase/admin';
+import { getAdminDbClient } from '@/lib/supabase/admin';
 import { isSupabaseConfigured } from '@/lib/auth/session';
 import { getLocalCmsData } from '@/lib/cms';
 import type { PageSection, Policy, Faq, MenuItem, Popup } from '@/types/cms';
@@ -29,7 +29,7 @@ export const getPageSection = cache(
   async <T = any>(page: string, section_key: string, includeInactive = false): Promise<PageSection<T> | null> => {
     if (isSupabaseConfigured()) {
       try {
-        const client = includeInactive ? supabaseAdmin : await createClient();
+        const client = includeInactive ? await getAdminDbClient() : await createClient();
         const { data, error } = await client
           .from('page_sections')
           .select('*')
@@ -49,7 +49,7 @@ export const getPageSection = cache(
 export const getPolicies = cache(async (includeInactive = false): Promise<Policy[]> => {
   if (isSupabaseConfigured()) {
     try {
-      const client = includeInactive ? supabaseAdmin : await createClient();
+      const client = includeInactive ? await getAdminDbClient() : await createClient();
       let query = client.from('policies').select('*').order('display_order', { ascending: true });
       if (!includeInactive) query = query.eq('is_active', true);
       const { data, error } = await query;
@@ -84,7 +84,7 @@ export const getPolicyBySlug = cache(async (slug: string): Promise<Policy | null
 export const getFaqs = cache(async (category?: string, includeInactive = false): Promise<Faq[]> => {
   if (isSupabaseConfigured()) {
     try {
-      const client = includeInactive ? supabaseAdmin : await createClient();
+      const client = includeInactive ? await getAdminDbClient() : await createClient();
       let query = client.from('faqs').select('*').order('display_order', { ascending: true });
       if (!includeInactive) query = query.eq('is_active', true);
       if (category) query = query.eq('category', category);
@@ -104,7 +104,7 @@ export const getMenuItems = cache(
   async (location: 'header' | 'footer' = 'header', includeInactive = false): Promise<MenuItem[]> => {
     if (isSupabaseConfigured()) {
       try {
-        const client = includeInactive ? supabaseAdmin : await createClient();
+        const client = includeInactive ? await getAdminDbClient() : await createClient();
         let query = client
           .from('menu_items')
           .select('*')
@@ -160,7 +160,8 @@ export const getActivePopup = cache(async (): Promise<Popup | null> => {
 export const getAllPopups = cache(async (): Promise<Popup[]> => {
   if (isSupabaseConfigured()) {
     try {
-      const { data, error } = await supabaseAdmin
+      const db = await getAdminDbClient();
+      const { data, error } = await db
         .from('popups')
         .select('*')
         .order('created_at', { ascending: false });

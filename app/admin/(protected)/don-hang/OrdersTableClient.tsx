@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { formatVND, formatDate } from '@/lib/utils';
@@ -14,6 +14,10 @@ export function OrdersTableClient({ initialOrders }: { initialOrders: Order[] })
   const { showToast } = useToast();
   const [activeTab, setActiveTab] = useState('all');
   const [orders, setOrders] = useState<Order[]>(initialOrders);
+
+  useEffect(() => {
+    setOrders(initialOrders);
+  }, [initialOrders]);
 
   const filteredOrders =
     activeTab === 'all'

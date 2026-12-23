@@ -1,6 +1,6 @@
 import { cache } from 'react';
 import { createClient } from '@/lib/supabase/server';
-import { supabaseAdmin } from '@/lib/supabase/admin';
+import { getAdminDbClient } from '@/lib/supabase/admin';
 import { isSupabaseConfigured } from '@/lib/auth/session';
 import { SEED_DEMO_ORDERS, readLocalUserOrders } from '@/lib/orders-local';
 import { getLocalProducts, getLocalBatches, getLocalCustomers } from '@/lib/admin-local';
@@ -65,7 +65,7 @@ function withLocalBatchProducts(batch: OrderBatch) {
 export const getProducts = cache(async (opts: ProductQuery = {}): Promise<Product[]> => {
   if (isSupabaseConfigured()) {
     try {
-      const client = opts.includeInactive ? supabaseAdmin : await createClient();
+      const client = opts.includeInactive ? await getAdminDbClient() : await createClient();
       let q = client.from('products').select('*');
       if (!opts.includeInactive) q = q.eq('is_active', true);
       if (opts.category && opts.category !== 'all') q = q.eq('category', opts.category);
@@ -108,7 +108,8 @@ export const getProductBySlug = cache(async (slug: string) => {
 // Admin
 export const getProductById = cache(async (id: string): Promise<Product | null> => {
   if (isSupabaseConfigured()) {
-    const { data, error } = await supabaseAdmin.from('products').select('*').eq('id', id).maybeSingle();
+    const db = await getAdminDbClient();
+    const { data, error } = await db.from('products').select('*').eq('id', id).maybeSingle();
     if (error) console.error('getProductById error:', error.message);
     return (data as Product) || null;
   }
@@ -121,7 +122,7 @@ export const getBatches = cache(
   async (status?: string, includeAll = false): Promise<OrderBatch[]> => {
     if (isSupabaseConfigured()) {
       try {
-        const client = includeAll ? supabaseAdmin : await createClient();
+        const client = includeAll ? await getAdminDbClient() : await createClient();
         let q = client.from('order_batches').select('*');
         if (status) {
           q = q.eq('status', status);
@@ -173,7 +174,8 @@ export const getBatchBySlug = cache(async (slug: string) => {
 // Admin
 export const getBatchById = cache(async (id: string) => {
   if (isSupabaseConfigured()) {
-    const { data, error } = await supabaseAdmin
+    const db = await getAdminDbClient();
+    const { data, error } = await db
       .from('order_batches')
       .select('*, batch_products(*, products(*))')
       .eq('id', id)
@@ -215,7 +217,8 @@ export const getOpenBatchPriceMap = cache(async (): Promise<Record<string, numbe
 // ───────────────────────── ORDERS (Admin) ─────────────────────────
 export const getOrders = cache(async (): Promise<Order[]> => {
   if (isSupabaseConfigured()) {
-    const { data, error } = await supabaseAdmin
+    const db = await getAdminDbClient();
+    const { data, error } = await db
       .from('orders')
       .select('*')
       .is('deleted_at', null)
@@ -259,7 +262,8 @@ export const getOrdersByCustomer = cache(async (userId: string): Promise<Order[]
 
 export const getOrderById = cache(async (id: string): Promise<Order | null> => {
   if (isSupabaseConfigured()) {
-    const { data, error } = await supabaseAdmin.from('orders').select('*').eq('id', id).maybeSingle();
+    const db = await getAdminDbClient();
+    const { data, error } = await db.from('orders').select('*').eq('id', id).maybeSingle();
     if (error) console.error('getOrderById error:', error.message);
     return (data as Order) || null;
   }
@@ -284,7 +288,8 @@ export interface OrderLog {
 
 export const getOrderLogs = cache(async (orderId: string): Promise<OrderLog[]> => {
   if (!isSupabaseConfigured()) return [];
-  const { data } = await supabaseAdmin
+  const db = await getAdminDbClient();
+  const { data } = await db
     .from('order_logs')
     .select('*')
     .eq('order_id', orderId)
@@ -295,7 +300,8 @@ export const getOrderLogs = cache(async (orderId: string): Promise<OrderLog[]> =
 // ───────────────────────── CUSTOMERS (Admin) ─────────────────────────
 export const getCustomers = cache(async (): Promise<Customer[]> => {
   if (isSupabaseConfigured()) {
-    const { data, error } = await supabaseAdmin
+    const db = await getAdminDbClient();
+    const { data, error } = await db
       .from('customers')
       .select('*')
       .order('created_at', { ascending: false });
@@ -308,7 +314,8 @@ export const getCustomers = cache(async (): Promise<Customer[]> => {
 
 export const getCustomerById = cache(async (id: string): Promise<Customer | null> => {
   if (isSupabaseConfigured()) {
-    const { data, error } = await supabaseAdmin.from('customers').select('*').eq('id', id).maybeSingle();
+    const db = await getAdminDbClient();
+    const { data, error } = await db.from('customers').select('*').eq('id', id).maybeSingle();
     if (error) console.error('getCustomerById error:', error.message);
     return (data as Customer) || null;
   }
@@ -318,7 +325,8 @@ export const getCustomerById = cache(async (id: string): Promise<Customer | null
 
 export const getOrdersByCustomerId = cache(async (customerId: string): Promise<Order[]> => {
   if (isSupabaseConfigured()) {
-    const { data } = await supabaseAdmin
+    const db = await getAdminDbClient();
+    const { data } = await db
       .from('orders')
       .select('*')
       .eq('customer_id', customerId)
@@ -331,22 +339,23 @@ export const getOrdersByCustomerId = cache(async (customerId: string): Promise<O
 // ───────────────────────── DASHBOARD (Admin) ─────────────────────────
 export const getDashboardData = cache(async () => {
   if (isSupabaseConfigured()) {
+    const db = await getAdminDbClient();
     const startOfDay = new Date();
     startOfDay.setHours(0, 0, 0, 0);
 
     const [openBatches, newOrders, unreadChats, ordersToday, recent] = await Promise.all([
-      supabaseAdmin.from('order_batches').select('id', { count: 'exact', head: true }).eq('status', 'open'),
-      supabaseAdmin.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'new'),
-      supabaseAdmin
+      db.from('order_batches').select('id', { count: 'exact', head: true }).eq('status', 'open'),
+      db.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'new'),
+      db
         .from('chat_rooms')
         .select('id', { count: 'exact', head: true })
         .gt('unread_for_admin', 0)
         .eq('is_archived', false),
-      supabaseAdmin
+      db
         .from('orders')
         .select('id', { count: 'exact', head: true })
         .gte('created_at', startOfDay.toISOString()),
-      supabaseAdmin.from('orders').select('*').order('created_at', { ascending: false }).limit(8),
+      db.from('orders').select('*').order('created_at', { ascending: false }).limit(8),
     ]);
 
     return {
